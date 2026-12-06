@@ -48,3 +48,8 @@ Vreau să vezi exemplele de automatizări care le-am pus în `docs/yamls` pentru
 - Când un timer și un eveniment din calendar se suprapun, dispozitivul rămâne activ cât există cel puțin unul; revine doar când s-a terminat și ultimul.
 - Acțiunile suplimentare la evenimente (ex. viteza ventilatoarelor la Sanctuar) rămân automatizări separate, nu fac parte din integrare.
 - Pornirea automată din calendar are luni active per dispozitiv (ex. octombrie–aprilie pentru încălzire). Timerele manuale merg oricând.
+
+### Card compact (2026-12-06)
+
+- Timpul rămas se afișează pe același rând cu numele termostatului, în partea dreaptă.
+- Cercurile cu duratele sunt ascunse; apar doar când apăs un buton de pornire timer, aflat tot pe primul rând.

@@ -7,6 +7,7 @@ interface Strings {
   /** Spoken label of a duration button. */
   start_for: string;
   remaining: string;
+  start: string;
   stop: string;
   stop_question: string;
   stop_yes: string;
@@ -28,6 +29,7 @@ const en: Strings = {
   unit_min: 'min',
   start_for: '{name}: {value} {unit}',
   remaining: 'Time left',
+  start: 'Start a timer',
   stop: 'Stop the timer',
   stop_question: 'Stop the timer?',
   stop_yes: 'Stop',
@@ -51,6 +53,7 @@ const ro: Strings = {
   unit_min: 'min',
   start_for: '{name}: {value} {unit}',
   remaining: 'Timp rămas',
+  start: 'Pornește un timer',
   stop: 'Oprește timerul',
   stop_question: 'Oprești timerul?',
   stop_yes: 'Oprește',

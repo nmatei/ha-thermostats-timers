@@ -2,7 +2,7 @@
 
 A Home Assistant integration, with its own dashboard card, that holds thermostats and air conditioners at a comfort temperature for a while: for a timer you start from the card, or ahead of the events in a calendar. When the time is up the device goes back to its schedule or turns off. Timers survive a restart.
 
-![The card: one row per device, a ring per duration](docs/examples/thermostats-timers-card.png)
+![The card: one row per device, with the time left; the durations open on demand](docs/examples/thermostats-timers-card.png)
 
 > **Status: early release.** Written for one installation (Salus thermostats, Midea and Daikin air conditioners, a Google calendar). It only uses the standard `climate` and `calendar` actions, so other brands should work; none have been tried.
 
@@ -68,8 +68,9 @@ entities:
 durations: [30, 60, 120, 180, 240]
 ```
 
-- Each ring is a clock face, coloured as far as the hour hand travels in that time. Press one to start a timer; pressing another replaces it.
-- While a timer runs, the time left counts down at the right, next to **✕**. Stopping asks first.
+- Each device is one row. The button at its right opens the durations; press one to start a timer, or to replace the one running. They close again once you chose.
+- Each duration is a clock face, coloured as far as the hour hand travels in that time.
+- While a timer runs, the time left counts down in the device's row, next to **✕**. Stopping asks first.
 - A device that is on for a calendar event shows until when, and the event's title.
 - Press the name to open the thermostat itself.
 

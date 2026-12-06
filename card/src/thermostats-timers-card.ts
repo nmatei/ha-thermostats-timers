@@ -50,6 +50,7 @@ class ThermostatsTimersCard extends LitElement {
     _config: { state: true },
     _now: { state: true },
     _confirm: { state: true },
+    _open: { state: true },
     _busy: { state: true },
     _error: { state: true },
   };
@@ -60,6 +61,8 @@ class ThermostatsTimersCard extends LitElement {
   private _now = Date.now();
   /** Sensor whose "stop the timer?" question is open. */
   private _confirm: string | null = null;
+  /** Sensor whose durations are shown, to start or change its timer. */
+  private _open: string | null = null;
   /** Sensor with an action on its way. */
   private _busy: string | null = null;
   private _error = '';
@@ -76,6 +79,7 @@ class ThermostatsTimersCard extends LitElement {
   setConfig(config: CardConfig): void {
     this._config = { ...config };
     this._confirm = null;
+    this._open = null;
   }
 
   getCardSize(): number {
@@ -151,8 +155,14 @@ class ThermostatsTimersCard extends LitElement {
     }
   }
 
+  private _toggle(id: string): void {
+    this._open = this._open === id ? null : id;
+    this._confirm = null;
+  }
+
   private _start(id: string, minutes: number): void {
     this._confirm = null;
+    this._open = null;
     void this._call(id, 'start_timer', { minutes });
   }
 
@@ -206,6 +216,7 @@ class ThermostatsTimersCard extends LitElement {
     const name = this._name(id);
     const left = remainingSeconds(attributes.timer_ends_at, this._now);
     const busy = this._busy === id;
+    const open = this._open === id;
 
     return html`<div class="device ${sensor.state === 'idle' ? '' : 'active'}">
       <button class="who" @click=${() => this._moreInfo(climateId)}>
@@ -224,7 +235,35 @@ class ThermostatsTimersCard extends LitElement {
             ></ha-icon>`
           : nothing}
       </button>
-      <div class="hours">
+      <div class="side">
+        ${left > 0
+          ? html`<ha-icon class="clock" icon="mdi:timer-outline"></ha-icon>
+              <span class="left" title=${t.remaining}>${formatRemaining(left)}</span>
+              <button
+                class="round stop"
+                title=${t.stop}
+                aria-label=${t.stop}
+                ?disabled=${busy}
+                @click=${() => {
+                  this._confirm = id;
+                  this._open = null;
+                }}
+              >
+                <ha-icon icon="mdi:close"></ha-icon>
+              </button>`
+          : nothing}
+        <button
+          class="round pick ${open ? 'on' : ''}"
+          title=${t.start}
+          aria-label=${t.start}
+          aria-expanded=${open ? 'true' : 'false'}
+          ?disabled=${busy}
+          @click=${() => this._toggle(id)}
+        >
+          <ha-icon icon="mdi:timer-plus-outline"></ha-icon>
+        </button>
+      </div>
+      ${open ? html`<div class="hours">
         ${durations(this._config.durations).map((minutes) => {
           const label = durationLabel(minutes);
           const unit = label.unit === 'h' ? t.unit_h : t.unit_min;
@@ -240,8 +279,16 @@ class ThermostatsTimersCard extends LitElement {
             <span>${label.value}</span><span class="unit">${unit}</span>
           </button>`;
         })}
-      </div>
-      ${left > 0 ? this._renderRunning(id, left, busy) : nothing}
+      </div>` : nothing}
+      ${left > 0 && this._confirm === id
+        ? html`<div class="asking">
+            <span class="question">${t.stop_question}</span>
+            <button class="btn danger yes" ?disabled=${busy} @click=${() => this._stop(id)}>
+              ${t.stop_yes}
+            </button>
+            <button class="btn no" @click=${() => (this._confirm = null)}>${t.stop_no}</button>
+          </div>`
+        : nothing}
       ${attributes.calendar_ends_at
         ? html`<div class="event">
             <ha-icon icon="mdi:calendar-clock"></ha-icon>
@@ -251,33 +298,6 @@ class ThermostatsTimersCard extends LitElement {
             </span>
           </div>`
         : nothing}
-    </div>`;
-  }
-
-  /** Time left and the way to stop; stopping asks first. */
-  private _renderRunning(id: string, left: number, busy: boolean): TemplateResult {
-    const t = this._t;
-    if (this._confirm === id) {
-      return html`<div class="running asking">
-        <span class="question">${t.stop_question}</span>
-        <button class="btn danger yes" ?disabled=${busy} @click=${() => this._stop(id)}>
-          ${t.stop_yes}
-        </button>
-        <button class="btn no" @click=${() => (this._confirm = null)}>${t.stop_no}</button>
-      </div>`;
-    }
-    return html`<div class="running">
-      <ha-icon icon="mdi:timer-outline"></ha-icon>
-      <span class="left" title=${t.remaining}>${formatRemaining(left)}</span>
-      <button
-        class="stop"
-        title=${t.stop}
-        aria-label=${t.stop}
-        ?disabled=${busy}
-        @click=${() => (this._confirm = id)}
-      >
-        <ha-icon icon="mdi:close"></ha-icon>
-      </button>
     </div>`;
   }
 
@@ -307,7 +327,6 @@ class ThermostatsTimersCard extends LitElement {
     }
     ha-card {
       padding: 12px 16px;
-      container-type: inline-size;
     }
     .title {
       margin: 0 0 4px;
@@ -326,7 +345,7 @@ class ThermostatsTimersCard extends LitElement {
       border-top: 1px solid var(--divider-color, #444);
     }
     .who {
-      flex: 1 1 120px;
+      flex: 1 1 100px;
       min-width: 0;
       display: flex;
       align-items: center;
@@ -372,15 +391,10 @@ class ThermostatsTimersCard extends LitElement {
       color: var(--warning-color, #ffa600);
     }
 
-    /* Beside the name while they fit, under it on a phone. The time left
-       follows at the far right, on a line of its own when it has no room. */
+    /* The durations, shown on a line of their own once asked for. */
     .hours {
-      /* Never squeezed by the name: it wraps instead. The faces shrink only
-         when the card itself is narrower than the row of them. */
-      flex: none;
-      max-width: 100%;
+      flex: 1 1 100%;
       box-sizing: border-box;
-      margin-left: auto;
       display: flex;
       justify-content: flex-end;
       gap: 6px;
@@ -438,25 +452,26 @@ class ThermostatsTimersCard extends LitElement {
       cursor: default;
     }
 
-    .running {
-      flex: 0 1 auto;
-      max-width: 100%;
+    /* Right of the name: time left, stop, and the button that shows the
+       durations. */
+    .side {
+      flex: none;
       margin-left: auto;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
       align-items: center;
       gap: 6px;
+    }
+    .clock {
+      --mdc-icon-size: 18px;
       color: var(--primary-color, #03a9f4);
     }
-    .running > ha-icon {
-      --mdc-icon-size: 18px;
-    }
     .left {
+      margin-right: 2px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
+      color: var(--primary-color, #03a9f4);
     }
-    .stop {
+    .round {
       width: 32px;
       height: 32px;
       padding: 0;
@@ -473,10 +488,18 @@ class ThermostatsTimersCard extends LitElement {
       color: var(--error-color, #db4437);
       border-color: currentColor;
     }
+    .pick:hover,
+    .pick.on {
+      color: var(--primary-color, #03a9f4);
+      border-color: currentColor;
+    }
     /* The question takes a line of its own, so nothing beside it moves. */
-    .running.asking {
-      flex-basis: 100%;
-      flex-wrap: nowrap;
+    .asking {
+      flex: 1 1 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
     }
     /* On a phone the question wraps, the two answers stay side by side. */
     .question {
@@ -504,13 +527,13 @@ class ThermostatsTimersCard extends LitElement {
       color: var(--text-primary-color, #fff);
     }
     .btn:disabled,
-    .stop:disabled {
+    .round:disabled {
       opacity: 0.45;
       cursor: default;
     }
     .who:focus-visible,
     .hour:focus-visible,
-    .stop:focus-visible,
+    .round:focus-visible,
     .btn:focus-visible {
       outline: 2px solid var(--primary-color, #03a9f4);
       outline-offset: 3px;
@@ -538,19 +561,6 @@ class ThermostatsTimersCard extends LitElement {
     .error {
       margin-top: 8px;
       color: var(--error-color, #db4437);
-    }
-
-    /* Wide card: name, durations and time left share one line. The place
-       of the time left is kept, so starting a timer does not push the
-       durations aside. */
-    @container (min-width: 580px) {
-      .running:not(.asking) {
-        min-width: 122px;
-        justify-content: flex-end;
-      }
-      .device:not(:has(.running:not(.asking))) .hours {
-        margin-right: 134px;
-      }
     }
   `;
 }
