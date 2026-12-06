@@ -13,6 +13,8 @@ import {
 
 const DOMAIN = 'thermostats_timers';
 const CARD = 'thermostats-timers-card';
+/** Minutes the start button's ring shows while no timer runs. */
+const IDLE_RING = 60;
 
 interface CardConfig {
   type?: string;
@@ -254,6 +256,7 @@ class ThermostatsTimersCard extends LitElement {
           : nothing}
         <button
           class="round pick ${open ? 'on' : ''}"
+          style="--turn:${turn(left > 0 && attributes.timer_minutes ? attributes.timer_minutes : IDLE_RING)}turn"
           title=${t.start}
           aria-label=${t.start}
           aria-expanded=${open ? 'true' : 'false'}
@@ -488,10 +491,22 @@ class ThermostatsTimersCard extends LitElement {
       color: var(--error-color, #db4437);
       border-color: currentColor;
     }
+    /* The start button is a small clock face like the durations it opens:
+       its ring shows one hour, or the timer that is running. */
+    .pick {
+      --fill: var(--card-background-color, #1c1c1c);
+      width: 36px;
+      height: 36px;
+      border: 3px solid transparent;
+      background:
+        linear-gradient(var(--fill), var(--fill)) padding-box,
+        conic-gradient(var(--primary-color, #03a9f4) var(--turn), var(--divider-color, #444) 0)
+          border-box;
+    }
     .pick:hover,
     .pick.on {
+      --fill: var(--secondary-background-color, #2a2a2a);
       color: var(--primary-color, #03a9f4);
-      border-color: currentColor;
     }
     /* The question takes a line of its own, so nothing beside it moves. */
     .asking {

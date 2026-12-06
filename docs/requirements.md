@@ -53,3 +53,4 @@ Vreau să vezi exemplele de automatizări care le-am pus în `docs/yamls` pentru
 
 - Timpul rămas se afișează pe același rând cu numele termostatului, în partea dreaptă.
 - Cercurile cu duratele sunt ascunse; apar doar când apăs un buton de pornire timer, aflat tot pe primul rând.
+- Butonul de pornire este tot un cerc: conturul albastru arată 1 h cât nu rulează niciun timer, iar cât un timer e activ arată durata timer-ului pornit.
