@@ -1,0 +1,161 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Calendar",
+        "description": "Pick the calendar whose events turn the heating or cooling on ahead of time. Leave it empty to use timers only. Devices are added afterwards, from the integration's page.",
+        "data": {
+          "calendar": "Calendar"
+        },
+        "data_description": {
+          "calendar": "Events of this calendar are matched against each device's keywords."
+        }
+      },
+      "reconfigure": {
+        "title": "Calendar",
+        "data": {
+          "calendar": "Calendar"
+        },
+        "data_description": {
+          "calendar": "Events of this calendar are matched against each device's keywords."
+        }
+      }
+    },
+    "abort": {
+      "reconfigure_successful": "Saved."
+    }
+  },
+  "config_subentries": {
+    "device": {
+      "entry_type": "Device",
+      "initiate_flow": {
+        "user": "Add device",
+        "reconfigure": "Change device"
+      },
+      "step": {
+        "user": {
+          "title": "Add device",
+          "data": {
+            "climate_entity": "Thermostat or air conditioner",
+            "name": "Name",
+            "temperature": "Comfort temperature",
+            "keywords": "Calendar keywords",
+            "lead_time": "Start this long before the event",
+            "months": "Months with calendar start"
+          },
+          "data_description": {
+            "name": "Shown on the card. Empty: the name of the entity.",
+            "temperature": "Set while a timer or a calendar event is active.",
+            "keywords": "Separated by commas, for example: sala mare, bucatarie. An event counts when its title, location or description contains one of them; capitals and diacritics do not matter. Empty: the device ignores the calendar.",
+            "lead_time": "How early the device turns on. Underfloor heating needs hours, an air conditioner minutes.",
+            "months": "Outside these months calendar events do not start the device. Timers work all year. None selected means all year."
+          }
+        },
+        "reconfigure": {
+          "title": "Change device",
+          "data": {
+            "climate_entity": "Thermostat or air conditioner",
+            "name": "Name",
+            "temperature": "Comfort temperature",
+            "keywords": "Calendar keywords",
+            "lead_time": "Start this long before the event",
+            "months": "Months with calendar start"
+          },
+          "data_description": {
+            "name": "Shown on the card. Empty: the name of the entity.",
+            "temperature": "Set while a timer or a calendar event is active.",
+            "keywords": "Separated by commas, for example: sala mare, bucatarie. An event counts when its title, location or description contains one of them; capitals and diacritics do not matter. Empty: the device ignores the calendar.",
+            "lead_time": "How early the device turns on. Underfloor heating needs hours, an air conditioner minutes.",
+            "months": "Outside these months calendar events do not start the device. Timers work all year. None selected means all year."
+          }
+        },
+        "modes": {
+          "title": "Comfort and return",
+          "description": "How {entity} is switched to the comfort temperature and what happens when the timer or event ends.",
+          "data": {
+            "hvac_mode": "Mode while active",
+            "preset_mode": "Preset while active",
+            "end_action": "When it ends",
+            "end_preset": "Preset to return to"
+          },
+          "data_description": {
+            "hvac_mode": "For example cool or heat on an air conditioner. Empty: the mode is left as it is.",
+            "preset_mode": "For example Permanent Hold on a Salus thermostat. Empty: no preset is set.",
+            "end_action": "What the device does once no timer and no event needs it.",
+            "end_preset": "For example Follow Schedule on a Salus thermostat."
+          }
+        }
+      },
+      "error": {
+        "already_configured": "This device was already added.",
+        "end_preset_required": "Pick the preset to return to."
+      },
+      "abort": {
+        "reconfigure_successful": "Saved."
+      }
+    }
+  },
+  "selector": {
+    "end_action": {
+      "options": {
+        "preset": "Return to a preset",
+        "turn_off": "Turn off"
+      }
+    },
+    "months": {
+      "options": {
+        "1": "January",
+        "2": "February",
+        "3": "March",
+        "4": "April",
+        "5": "May",
+        "6": "June",
+        "7": "July",
+        "8": "August",
+        "9": "September",
+        "10": "October",
+        "11": "November",
+        "12": "December"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "timer": {
+        "name": "Timer",
+        "state": {
+          "idle": "Idle",
+          "timer": "Timer",
+          "calendar": "Calendar event",
+          "timer_and_calendar": "Timer and calendar event"
+        }
+      }
+    },
+    "number": {
+      "comfort_temperature": {
+        "name": "Comfort temperature"
+      }
+    },
+    "switch": {
+      "calendar": {
+        "name": "Start for calendar events"
+      }
+    }
+  },
+  "services": {
+    "start_timer": {
+      "name": "Start timer",
+      "description": "Holds the device at its comfort temperature for a number of minutes, then returns it. Replaces a timer already running.",
+      "fields": {
+        "minutes": {
+          "name": "Minutes",
+          "description": "How long the timer runs."
+        }
+      }
+    },
+    "cancel_timer": {
+      "name": "Cancel timer",
+      "description": "Stops the timer. The device returns unless a calendar event still needs it."
+    }
+  }
+}

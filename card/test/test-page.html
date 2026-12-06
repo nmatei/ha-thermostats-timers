@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thermostats Timers card – test page</title>
+    <style>
+      :root {
+        --card-background-color: #1c1c1e;
+        --primary-text-color: #e6e6e6;
+        --secondary-text-color: #9a9a9f;
+        --divider-color: #3a3a3d;
+        --secondary-background-color: #2a2a2d;
+        --primary-color: #03a9f4;
+        --text-primary-color: #fff;
+        --error-color: #ef5350;
+        --page: #111;
+      }
+      :root[data-theme='light'] {
+        --card-background-color: #fff;
+        --primary-text-color: #1f1f1f;
+        --secondary-text-color: #6b6b70;
+        --divider-color: #dcdce0;
+        --secondary-background-color: #f1f1f4;
+        --page: #f4f4f6;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        font-family: system-ui, sans-serif;
+        background: var(--page);
+        color: var(--primary-text-color);
+      }
+      main { max-width: 520px; margin: 0 auto; display: grid; gap: 16px; }
+      pre { font-size: 12px; white-space: pre-wrap; color: var(--secondary-text-color); }
+      .bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="bar">
+        <button id="theme">Toggle theme</button>
+        <button id="lang">Toggle language</button>
+      </div>
+      <div id="host"></div>
+      <pre id="log">Service calls appear here.</pre>
+    </main>
+
+    <script type="module">
+      // Stand-ins for the Home Assistant elements the card relies on.
+      customElements.define(
+        'ha-card',
+        class extends HTMLElement {
+          connectedCallback() {
+            this.style.cssText +=
+              ';display:block;background:var(--card-background-color);border-radius:12px;' +
+              'border:1px solid var(--divider-color)';
+          }
+        },
+      );
+      const GLYPHS = {
+        'mdi:close': '✕',
+        'mdi:timer-outline': '⏱',
+        'mdi:calendar-clock': '📅',
+        'mdi:thermostat': '🌡',
+        'mdi:alert-circle-outline': '⚠',
+      };
+      customElements.define(
+        'ha-icon',
+        class extends HTMLElement {
+          set icon(value) {
+            this.textContent = GLYPHS[value] ?? '•';
+          }
+          connectedCallback() {
+            if (this.hasAttribute('icon')) this.icon = this.getAttribute('icon');
+            this.style.cssText += ';font-size:14px;line-height:1';
+          }
+        },
+      );
+      customElements.define(
+        'ha-state-icon',
+        class extends HTMLElement {
+          set stateObj(value) {
+            this.textContent = value?.attributes?.glyph ?? '🌡';
+            this.style.cssText += ';font-size:20px;line-height:1;width:24px;text-align:center';
+          }
+        },
+      );
+
+      await import('../../custom_components/thermostats_timers/frontend/thermostats-timers-card.js');
+
+      // URL parameters: ?theme=light, ?lang=ro, ?width=330, ?title=…,
+      // ?durations=30,60,120, ?timer=N (device N has a timer; repeatable),
+      // ?event=N (device N is on for a calendar event), ?error=N,
+      // ?empty (no devices), ?click=<css selector> (repeatable).
+      const params = new URLSearchParams(location.search);
+      if (params.get('theme') === 'light') document.documentElement.dataset.theme = 'light';
+      if (params.has('width')) document.querySelector('main').style.maxWidth = `${params.get('width')}px`;
+      let language = params.get('lang') ?? 'en';
+
+      // A small in-page imitation of the integration.
+      const DEVICES = params.has('empty')
+        ? []
+        : [
+            { key: 'sanctuar', name: 'Sanctuar', glyph: '⛪', state: 'heat', action: 'Idle', current: 20, target: 16 },
+            { key: 'albinute', name: 'Albinuțe', glyph: '🐝', state: 'heat', action: 'Idle', current: 20.5, target: 17 },
+            { key: 'sala_mare', name: 'Parter Sala Mare', glyph: '🍽', state: 'heat', action: 'Heating', current: 21, target: 17 },
+            { key: 'ac_kitchen', name: 'AC Kitchen', glyph: '🌀', state: 'off', action: 'Off', current: 18.7, target: 22 },
+          ];
+      const timers = {}; // key -> { ends_at, minutes }
+      params.getAll('timer').forEach((index, i) => {
+        const minutes = [120, 30, 240][i % 3];
+        timers[DEVICES[Number(index)].key] = {
+          ends_at: new Date(Date.now() + minutes * 60e3 - 754e3).toISOString(),
+          minutes,
+        };
+      });
+      const events = new Set(params.getAll('event').map((index) => DEVICES[Number(index)].key));
+      const errors = new Set(params.getAll('error').map((index) => DEVICES[Number(index)].key));
+
+      const card = document.createElement('thermostats-timers-card');
+      card.setConfig({
+        title: params.get('title') ?? 'Timers',
+        ...(params.has('durations')
+          ? { durations: params.get('durations').split(',').map(Number) }
+          : {}),
+      });
+      document.getElementById('host').append(card);
+
+      function push() {
+        const states = {};
+        const entities = {};
+        const devices = {};
+        for (const device of DEVICES) {
+          const timer = timers[device.key];
+          const event = events.has(device.key);
+          const sensor = `sensor.${device.key}_timer`;
+          states[`climate.${device.key}`] = {
+            state: device.state,
+            attributes: {
+              friendly_name: device.name,
+              glyph: device.glyph,
+              action: device.action,
+              current_temperature: device.current,
+              temperature: timer || event ? 21 : device.target,
+            },
+          };
+          states[sensor] = {
+            state: timer && event ? 'timer_and_calendar' : timer ? 'timer' : event ? 'calendar' : 'idle',
+            attributes: {
+              friendly_name: `${device.name} Timer`,
+              climate_entity: `climate.${device.key}`,
+              temperature: 21,
+              timer_ends_at: timer?.ends_at ?? null,
+              timer_minutes: timer?.minutes ?? null,
+              calendar_ends_at: event ? new Date(Date.now() + 95 * 60e3).toISOString() : null,
+              event_summary: event ? 'Repetiții cor' : null,
+              last_error: errors.has(device.key) ? 'unavailable' : null,
+            },
+          };
+          entities[sensor] = { platform: 'thermostats_timers', device_id: device.key };
+          devices[device.key] = { name: device.name };
+        }
+        card.hass = {
+          language,
+          states,
+          entities,
+          devices,
+          formatEntityState: (stateObj) => stateObj.attributes.action,
+          async callService(domain, service, data, target) {
+            document.getElementById('log').textContent =
+              `${domain}.${service}\n` + JSON.stringify({ data, target }, null, 2);
+            await new Promise((r) => setTimeout(r, 200));
+            const key = target.entity_id.slice('sensor.'.length, -'_timer'.length);
+            if (service === 'start_timer') {
+              timers[key] = {
+                ends_at: new Date(Date.now() + data.minutes * 60e3).toISOString(),
+                minutes: data.minutes,
+              };
+            } else {
+              delete timers[key];
+            }
+            push();
+          },
+        };
+      }
+      push();
+
+      document.getElementById('theme').addEventListener('click', () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === 'light' ? '' : 'light';
+      });
+      document.getElementById('lang').addEventListener('click', () => {
+        language = language === 'en' ? 'ro' : 'en';
+        push();
+      });
+      card.addEventListener('hass-more-info', (event) => {
+        document.getElementById('log').textContent = `more-info ${event.detail.entityId}`;
+      });
+
+      await card.updateComplete;
+      for (const selector of params.getAll('click')) {
+        card.shadowRoot.querySelector(selector).click();
+        await new Promise((r) => setTimeout(r, 350));
+        await card.updateComplete;
+      }
+      document.body.dataset.ready = '1';
+    </script>
+  </body>
+</html>

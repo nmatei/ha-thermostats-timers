@@ -1,0 +1,56 @@
+"""Constants."""
+
+from __future__ import annotations
+
+from homeassistant.const import Platform
+
+DOMAIN = "thermostats_timers"
+VERSION = "0.1.0"
+PLATFORMS = [Platform.SENSOR, Platform.NUMBER, Platform.SWITCH]
+
+CARD_FILENAME = "thermostats-timers-card.js"
+CARD_URL = f"/{DOMAIN}/{CARD_FILENAME}"
+
+STORAGE_VERSION = 1
+
+# Config entry.
+CONF_CALENDAR = "calendar"
+
+# One subentry per thermostat or air conditioner.
+SUBENTRY_DEVICE = "device"
+CONF_NAME = "name"
+CONF_CLIMATE_ENTITY = "climate_entity"
+CONF_TEMPERATURE = "temperature"
+CONF_HVAC_MODE = "hvac_mode"
+CONF_PRESET_MODE = "preset_mode"
+CONF_END_ACTION = "end_action"
+CONF_END_PRESET = "end_preset"
+CONF_KEYWORDS = "keywords"
+CONF_LEAD_TIME = "lead_time"
+CONF_MONTHS = "months"
+
+END_PRESET = "preset"
+END_TURN_OFF = "turn_off"
+END_ACTIONS = [END_PRESET, END_TURN_OFF]
+
+DEFAULT_TEMPERATURE = 21.0
+MIN_TEMPERATURE = 5.0
+MAX_TEMPERATURE = 35.0
+ALL_MONTHS = [str(month) for month in range(1, 13)]
+
+# Sensor states: why the device is held at the comfort temperature.
+STATE_IDLE = "idle"
+STATE_TIMER = "timer"
+STATE_CALENDAR = "calendar"
+STATE_TIMER_AND_CALENDAR = "timer_and_calendar"
+STATES = [STATE_IDLE, STATE_TIMER, STATE_CALENDAR, STATE_TIMER_AND_CALENDAR]
+
+SERVICE_START_TIMER = "start_timer"
+SERVICE_CANCEL_TIMER = "cancel_timer"
+ATTR_MINUTES = "minutes"
+MAX_TIMER_MINUTES = 24 * 60
+
+# How often the calendar is read again.
+CALENDAR_REFRESH_MINUTES = 5
+# How often an active device is checked against the comfort settings.
+RECONCILE_MINUTES = 15

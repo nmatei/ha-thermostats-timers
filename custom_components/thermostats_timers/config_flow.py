@@ -1,0 +1,263 @@
+"""Config flow: the calendar on the entry, one subentry per device.
+
+A device takes two forms: what it is and when it runs, then how it is
+switched to comfort and back. The second form offers the modes and presets
+the chosen climate entity reports.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import voluptuous as vol
+
+from homeassistant.config_entries import (
+    SOURCE_USER,
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    ConfigSubentryFlow,
+    SubentryFlowResult,
+)
+from homeassistant.const import STATE_OFF
+from homeassistant.core import callback
+from homeassistant.helpers import selector
+
+from .const import (
+    ALL_MONTHS,
+    CONF_CALENDAR,
+    CONF_CLIMATE_ENTITY,
+    CONF_END_ACTION,
+    CONF_END_PRESET,
+    CONF_HVAC_MODE,
+    CONF_KEYWORDS,
+    CONF_LEAD_TIME,
+    CONF_MONTHS,
+    CONF_NAME,
+    CONF_PRESET_MODE,
+    CONF_TEMPERATURE,
+    DEFAULT_TEMPERATURE,
+    DOMAIN,
+    END_ACTIONS,
+    END_PRESET,
+    END_TURN_OFF,
+    MAX_TEMPERATURE,
+    MIN_TEMPERATURE,
+    SUBENTRY_DEVICE,
+)
+
+TITLE = "Thermostats Timers"
+
+_ENTRY_SCHEMA = vol.Schema(
+    {
+        vol.Optional(CONF_CALENDAR): selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="calendar")
+        )
+    }
+)
+
+_DEVICE_SCHEMA = vol.Schema(
+    {
+        vol.Required(CONF_CLIMATE_ENTITY): selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="climate")
+        ),
+        vol.Optional(CONF_NAME): selector.TextSelector(),
+        vol.Required(CONF_TEMPERATURE): selector.NumberSelector(
+            selector.NumberSelectorConfig(
+                min=MIN_TEMPERATURE,
+                max=MAX_TEMPERATURE,
+                step=0.5,
+                unit_of_measurement="°C",
+                mode=selector.NumberSelectorMode.BOX,
+            )
+        ),
+        vol.Optional(CONF_KEYWORDS): selector.TextSelector(),
+        vol.Optional(CONF_LEAD_TIME): selector.DurationSelector(
+            selector.DurationSelectorConfig(enable_day=False)
+        ),
+        vol.Optional(CONF_MONTHS): selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=ALL_MONTHS,
+                multiple=True,
+                translation_key="months",
+                mode=selector.SelectSelectorMode.DROPDOWN,
+            )
+        ),
+    }
+)
+_DEVICE_KEYS = [str(key) for key in _DEVICE_SCHEMA.schema]
+_DEVICE_DEFAULTS = {
+    CONF_TEMPERATURE: DEFAULT_TEMPERATURE,
+    CONF_LEAD_TIME: {"hours": 2, "minutes": 0, "seconds": 0},
+    CONF_MONTHS: ALL_MONTHS,
+}
+
+
+def _dropdown(options: list[str], translation_key: str | None = None):
+    config = selector.SelectSelectorConfig(
+        options=options, mode=selector.SelectSelectorMode.DROPDOWN
+    )
+    if translation_key:
+        config["translation_key"] = translation_key
+    return selector.SelectSelector(config)
+
+
+class ThermostatsTimersConfigFlow(ConfigFlow, domain=DOMAIN):
+    """The entry itself only holds the calendar to follow."""
+
+    VERSION = 1
+
+    @classmethod
+    @callback
+    def async_get_supported_subentry_types(
+        cls, config_entry: ConfigEntry
+    ) -> dict[str, type[ConfigSubentryFlow]]:
+        return {SUBENTRY_DEVICE: DeviceSubentryFlow}
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(title=TITLE, data=user_input)
+        return self.async_show_form(step_id="user", data_schema=_ENTRY_SCHEMA)
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            return self.async_update_reload_and_abort(entry, data=user_input)
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(_ENTRY_SCHEMA, entry.data),
+        )
+
+
+class DeviceSubentryFlow(ConfigSubentryFlow):
+    """Add or change one thermostat or air conditioner."""
+
+    def __init__(self) -> None:
+        # Values of the device being added or changed, both forms together.
+        self._device: dict[str, Any] = {}
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        if not self._device:
+            self._device = dict(_DEVICE_DEFAULTS)
+        return await self._device_step("user", user_input)
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        if not self._device:
+            subentry = self._get_reconfigure_subentry()
+            self._device = {**subentry.data, CONF_NAME: subentry.title}
+        return await self._device_step("reconfigure", user_input)
+
+    async def _device_step(
+        self, step_id: str, user_input: dict[str, Any] | None
+    ) -> SubentryFlowResult:
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            # A cleared optional field is missing from the input: drop it too.
+            for key in _DEVICE_KEYS:
+                self._device.pop(key, None)
+            self._device.update(user_input)
+            if self._climate_taken(user_input[CONF_CLIMATE_ENTITY]):
+                errors[CONF_CLIMATE_ENTITY] = "already_configured"
+            else:
+                return await self.async_step_modes()
+        return self.async_show_form(
+            step_id=step_id,
+            data_schema=self.add_suggested_values_to_schema(
+                _DEVICE_SCHEMA, self._device
+            ),
+            errors=errors,
+        )
+
+    def _climate_taken(self, climate_entity: str) -> bool:
+        own = (
+            None
+            if self.source == SOURCE_USER
+            else self._get_reconfigure_subentry().subentry_id
+        )
+        return any(
+            subentry.data.get(CONF_CLIMATE_ENTITY) == climate_entity
+            for subentry_id, subentry in self._get_entry().subentries.items()
+            if subentry_id != own
+        )
+
+    async def async_step_modes(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        climate_entity = self._device[CONF_CLIMATE_ENTITY]
+        state = self.hass.states.get(climate_entity)
+        attributes = state.attributes if state else {}
+        presets = [str(p) for p in attributes.get("preset_modes") or []]
+        hvac_modes = [
+            str(m) for m in attributes.get("hvac_modes") or [] if m != STATE_OFF
+        ]
+        # Values chosen earlier stay selectable while the entity is not there
+        # to report them.
+        for key, options in (
+            (CONF_PRESET_MODE, presets),
+            (CONF_END_PRESET, presets),
+            (CONF_HVAC_MODE, hvac_modes),
+        ):
+            if (value := self._device.get(key)) and value not in options:
+                options.append(value)
+
+        fields: dict[Any, Any] = {}
+        if hvac_modes:
+            fields[vol.Optional(CONF_HVAC_MODE)] = _dropdown(hvac_modes)
+        if presets:
+            fields[vol.Optional(CONF_PRESET_MODE)] = _dropdown(presets)
+        fields[vol.Required(CONF_END_ACTION)] = _dropdown(
+            END_ACTIONS if presets else [END_TURN_OFF], "end_action"
+        )
+        if presets:
+            fields[vol.Optional(CONF_END_PRESET)] = _dropdown(presets)
+        schema = vol.Schema(fields)
+        mode_keys = [CONF_HVAC_MODE, CONF_PRESET_MODE, CONF_END_ACTION, CONF_END_PRESET]
+
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            for key in mode_keys:
+                self._device.pop(key, None)
+            self._device.update(user_input)
+            if user_input[CONF_END_ACTION] == END_PRESET and not user_input.get(
+                CONF_END_PRESET
+            ):
+                errors[CONF_END_PRESET] = "end_preset_required"
+            else:
+                return self._finish(attributes.get("friendly_name"))
+
+        suggested = {
+            CONF_END_ACTION: END_PRESET if presets else END_TURN_OFF,
+            **{k: v for k, v in self._device.items() if k in mode_keys},
+        }
+        return self.async_show_form(
+            step_id="modes",
+            data_schema=self.add_suggested_values_to_schema(schema, suggested),
+            errors=errors,
+            description_placeholders={"entity": climate_entity},
+        )
+
+    def _finish(self, friendly_name: str | None) -> SubentryFlowResult:
+        data = dict(self._device)
+        climate_entity = data[CONF_CLIMATE_ENTITY]
+        title = (data.pop(CONF_NAME, None) or "").strip() or (
+            friendly_name or climate_entity
+        )
+        if self.source == SOURCE_USER:
+            return self.async_create_entry(
+                title=title, data=data, unique_id=climate_entity
+            )
+        return self.async_update_and_abort(
+            self._get_entry(),
+            self._get_reconfigure_subentry(),
+            title=title,
+            data=data,
+            unique_id=climate_entity,
+        )

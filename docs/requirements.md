@@ -1,0 +1,50 @@
+# Requirements
+
+- Home Assistant
+- Calendar integration
+- Climate integration
+
+## Momentan folosesc
+
+- Calendarul Google prin integrarea Calendar din Home Assistant
+- Termostate de la Salus
+- Aparate de aer conditionat de la Midea Smart AC
+- Aparate de aer conditionat de la Daikin
+
+## Cerințe
+
+### Exemple
+
+vezi `docs/yamls` pentru exemple de configurare YAML utilizate în automatizările Home Assistant
+vezi `docs/examples` pentru exemple de dashboard-uri utilizate în Home Assistant
+
+### Descrierea problemei
+
+Momentan folosesc mai multe automatizari pentru a controla termostatele și aparatele de aer condiționat în funcție de evenimentele din calendar, dar și automatizări pentru timere care imi permit să rulez acțiuni la intervale de timp prestabilite (vezi yaml din `docs/yamls`).
+
+Problema este că gestionarea acestor automatizări devine complexă pe măsură ce numărul de dispozitive și evenimente din calendar crește, iar sincronizarea între calendar și timere devine dificil de menținut. De asemenea un restart de home assistant poate duce la pierderea stării curente a timere-lor și la necesitatea de a reinițializa manual anumite automatizări sau unele termostate rămân in starea de manual control dacă se face un restart al sistemului în timp ce acestea sunt active.
+
+### Cerințe de implementare
+
+#### Dispozitive și configurare
+
+Vreau o soluție care la configurare pot adăuga mai multe termostate (sau toate termostatele disponibile) și aparate de aer condiționat, să pot defini pentru fiecare o termperatură țintă și un program de funcționare bazat pe evenimentele din calendar și timere. De asemenea, soluția trebuie să gestioneze corect starea dispozitivelor după un restart al Home Assistant, fără a necesita reinițializarea manuală a automatizărilor sau a dispozitivelor.
+
+Soluția vreau să deseneze un type: custom card, care poate fi adăugat pe orice dashboard, aceasta trebuie să afiseze entitatea fiecărui termostat și aparat de aer condiționat configurat, împreună cu starea curentă, și apoi posibilitatea de a rula un timer pentru fiecare dispozitiv în parte, să pot alege pe cat timp vreau să ruleze timer-ul, apoi aceasta va schimba starea termostatului la temperatura si programul dorit, la final sa revina la starea initiala (vezi Timers din current-timers-dashboard.png).
+
+Dacă un timer e deja running vreau in dreapta termostatului să văd timpul rămas până la finalizarea acestuia. să pot da cancel cu un confirm înainte (să nu dau din greșala x - cancel).
+
+De asemenea, soluția trebuie să permită configurarea ușoară a temperaturii țintă și a programului de funcționare pentru fiecare dispozitiv, să gestioneze corect starea dispozitivelor după un restart al Home Assistant și să ofere feedback vizual în card despre starea curentă a timer-ului și a dispozitivului.
+
+#### Calendar
+
+Vreau ca soluția să permită integrarea cu calendarul pentru a prelua evenimentele și a ajusta automat temperatura și programul de funcționare al dispozitivelor în funcție de acestea. De asemenea, trebuie să fie posibilă configurarea regulilor care definesc cum evenimentele din calendar influențează starea dispozitivelor, inclusiv prioritizarea între evenimente și timere. Pentru fiecare dispozitiv sa pot defini daca vreau sa auto porneasca pentru evenimentele din calendar, la ce temperatură să fie setat, cu cît timp înainte de evenimentul din calendar trebuie să se activeze (am mai multe timpuri de termostate care vor activa încalzirea în pardoseală (necesită mai mult timp), unele vor activa încălzirea prin calorifere, altele prin aer condiționat), și să pot dezactiva această funcționalitate dacă doresc.
+Vreau să vezi exemplele de automatizări care le-am pus în `docs/yamls` pentru a înțelege cum sunt gestionate evenimentele din calendar și timerele, și soluția trebuie să funcționeze în continuare la fel ca până acum. De asemenea, soluția trebuie să fie flexibilă pentru a permite adăugarea de noi reguli și ajustarea comportamentului dispozitivelor fără a modifica manual automatizările existente.
+
+### Precizări (2026-12-06)
+
+- Cardul afișează duratele ca cercuri (ca în `ha-ev-charging-dynamic-power`): 30 min, 1 h, 2 h, 3 h, 4 h.
+- La finalul unui timer sau eveniment, fiecare dispozitiv rulează o acțiune de final aleasă la configurare: revine la un preset (ex. Salus → „Follow Schedule”) sau se oprește (ex. AC).
+- Când un timer și un eveniment din calendar se suprapun, dispozitivul rămâne activ cât există cel puțin unul; revine doar când s-a terminat și ultimul.
+- Acțiunile suplimentare la evenimente (ex. viteza ventilatoarelor la Sanctuar) rămân automatizări separate, nu fac parte din integrare.
+- Pornirea automată din calendar are luni active per dispozitiv (ex. octombrie–aprilie pentru încălzire). Timerele manuale merg oricând.

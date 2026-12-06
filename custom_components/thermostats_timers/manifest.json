@@ -1,0 +1,22 @@
+{
+  "domain": "thermostats_timers",
+  "name": "Thermostats Timers",
+  "after_dependencies": [
+    "calendar",
+    "climate",
+    "frontend"
+  ],
+  "codeowners": [
+    "@nmatei"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http"
+  ],
+  "documentation": "https://github.com/nmatei/ha-thermostats-timers",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/nmatei/ha-thermostats-timers/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

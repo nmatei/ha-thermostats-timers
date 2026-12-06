@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- A duration button of the card: a clock-face ring, coloured for four
+       hours, around a thermometer. -->
+  <circle cx="128" cy="128" r="108" fill="#1f2430"/>
+  <circle cx="128" cy="128" r="96" fill="none" stroke="#4a5162" stroke-width="20"/>
+  <path d="M128 32a96 96 0 0 1 83.14 144" fill="none" stroke="#03a9f4" stroke-width="20" stroke-linecap="round"/>
+  <rect x="114" y="66" width="28" height="92" rx="14" fill="#fff"/>
+  <circle cx="128" cy="164" r="30" fill="#fff"/>
+  <rect x="122" y="104" width="12" height="56" rx="6" fill="#e5484d"/>
+  <circle cx="128" cy="164" r="19" fill="#e5484d"/>
+</svg>

@@ -1,0 +1,161 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Calendar",
+        "description": "Alege calendarul ale cărui evenimente pornesc din timp încălzirea sau răcirea. Lasă gol dacă vrei doar timere. Dispozitivele se adaugă după aceea, din pagina integrării.",
+        "data": {
+          "calendar": "Calendar"
+        },
+        "data_description": {
+          "calendar": "Evenimentele din acest calendar sunt comparate cu cuvintele cheie ale fiecărui dispozitiv."
+        }
+      },
+      "reconfigure": {
+        "title": "Calendar",
+        "data": {
+          "calendar": "Calendar"
+        },
+        "data_description": {
+          "calendar": "Evenimentele din acest calendar sunt comparate cu cuvintele cheie ale fiecărui dispozitiv."
+        }
+      }
+    },
+    "abort": {
+      "reconfigure_successful": "Salvat."
+    }
+  },
+  "config_subentries": {
+    "device": {
+      "entry_type": "Dispozitiv",
+      "initiate_flow": {
+        "user": "Adaugă dispozitiv",
+        "reconfigure": "Modifică dispozitivul"
+      },
+      "step": {
+        "user": {
+          "title": "Adaugă dispozitiv",
+          "data": {
+            "climate_entity": "Termostat sau aer condiționat",
+            "name": "Nume",
+            "temperature": "Temperatura de confort",
+            "keywords": "Cuvinte cheie din calendar",
+            "lead_time": "Pornește cu atât înainte de eveniment",
+            "months": "Luni cu pornire din calendar"
+          },
+          "data_description": {
+            "name": "Apare pe card. Gol: numele entității.",
+            "temperature": "Se setează cât timp e activ un timer sau un eveniment din calendar.",
+            "keywords": "Separate prin virgulă, de exemplu: sala mare, bucatarie. Un eveniment contează dacă titlul, locația sau descrierea lui conține unul dintre ele; majusculele și diacriticele nu contează. Gol: dispozitivul ignoră calendarul.",
+            "lead_time": "Cu cât timp înainte pornește dispozitivul. Încălzirea în pardoseală are nevoie de ore, aerul condiționat de minute.",
+            "months": "În afara acestor luni evenimentele din calendar nu pornesc dispozitivul. Timerele merg tot anul. Nicio lună aleasă înseamnă tot anul."
+          }
+        },
+        "reconfigure": {
+          "title": "Modifică dispozitivul",
+          "data": {
+            "climate_entity": "Termostat sau aer condiționat",
+            "name": "Nume",
+            "temperature": "Temperatura de confort",
+            "keywords": "Cuvinte cheie din calendar",
+            "lead_time": "Pornește cu atât înainte de eveniment",
+            "months": "Luni cu pornire din calendar"
+          },
+          "data_description": {
+            "name": "Apare pe card. Gol: numele entității.",
+            "temperature": "Se setează cât timp e activ un timer sau un eveniment din calendar.",
+            "keywords": "Separate prin virgulă, de exemplu: sala mare, bucatarie. Un eveniment contează dacă titlul, locația sau descrierea lui conține unul dintre ele; majusculele și diacriticele nu contează. Gol: dispozitivul ignoră calendarul.",
+            "lead_time": "Cu cât timp înainte pornește dispozitivul. Încălzirea în pardoseală are nevoie de ore, aerul condiționat de minute.",
+            "months": "În afara acestor luni evenimentele din calendar nu pornesc dispozitivul. Timerele merg tot anul. Nicio lună aleasă înseamnă tot anul."
+          }
+        },
+        "modes": {
+          "title": "Confort și revenire",
+          "description": "Cum este trecut {entity} la temperatura de confort și ce se întâmplă când se termină timer-ul sau evenimentul.",
+          "data": {
+            "hvac_mode": "Mod cât e activ",
+            "preset_mode": "Preset cât e activ",
+            "end_action": "La final",
+            "end_preset": "Preset la care revine"
+          },
+          "data_description": {
+            "hvac_mode": "De exemplu cool sau heat la un aer condiționat. Gol: modul rămâne cum este.",
+            "preset_mode": "De exemplu Permanent Hold la un termostat Salus. Gol: nu se setează niciun preset.",
+            "end_action": "Ce face dispozitivul când nu mai are nevoie de el niciun timer și niciun eveniment.",
+            "end_preset": "De exemplu Follow Schedule la un termostat Salus."
+          }
+        }
+      },
+      "error": {
+        "already_configured": "Acest dispozitiv a fost deja adăugat.",
+        "end_preset_required": "Alege presetul la care revine."
+      },
+      "abort": {
+        "reconfigure_successful": "Salvat."
+      }
+    }
+  },
+  "selector": {
+    "end_action": {
+      "options": {
+        "preset": "Revine la un preset",
+        "turn_off": "Se oprește"
+      }
+    },
+    "months": {
+      "options": {
+        "1": "Ianuarie",
+        "2": "Februarie",
+        "3": "Martie",
+        "4": "Aprilie",
+        "5": "Mai",
+        "6": "Iunie",
+        "7": "Iulie",
+        "8": "August",
+        "9": "Septembrie",
+        "10": "Octombrie",
+        "11": "Noiembrie",
+        "12": "Decembrie"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "timer": {
+        "name": "Timer",
+        "state": {
+          "idle": "Inactiv",
+          "timer": "Timer",
+          "calendar": "Eveniment din calendar",
+          "timer_and_calendar": "Timer și eveniment din calendar"
+        }
+      }
+    },
+    "number": {
+      "comfort_temperature": {
+        "name": "Temperatura de confort"
+      }
+    },
+    "switch": {
+      "calendar": {
+        "name": "Pornire la evenimente din calendar"
+      }
+    }
+  },
+  "services": {
+    "start_timer": {
+      "name": "Pornește timer",
+      "description": "Ține dispozitivul la temperatura de confort un număr de minute, apoi îl aduce înapoi. Înlocuiește un timer deja pornit.",
+      "fields": {
+        "minutes": {
+          "name": "Minute",
+          "description": "Cât durează timer-ul."
+        }
+      }
+    },
+    "cancel_timer": {
+      "name": "Anulează timer",
+      "description": "Oprește timer-ul. Dispozitivul revine, dacă nu mai are nevoie de el un eveniment din calendar."
+    }
+  }
+}
