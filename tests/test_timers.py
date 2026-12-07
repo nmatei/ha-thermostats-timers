@@ -206,6 +206,29 @@ async def test_setting_changed_by_hand_during_a_timer_is_corrected(
     assert climates.for_entity(SALUS) == COMFORT_SALUS
 
 
+async def test_device_with_its_own_check_interval_is_corrected_that_often(
+    hass: HomeAssistant, climates: Climates, freezer
+):
+    await setup_entry(
+        hass, [{**SALUS_DEVICE, "reconcile_minutes": 1}, AC_DEVICE], calendar=None
+    )
+    await start_timer(hass, SALUS_TIMER, 240)
+    await start_timer(hass, AC_TIMER, 240)
+    climates.clear()
+    old = hass.states.get(SALUS)
+    hass.states.async_set(
+        SALUS, old.state, {**old.attributes, "preset_mode": "Follow Schedule"}
+    )
+    hass.states.async_set(AC, "off", hass.states.get(AC).attributes)
+    await advance(hass, freezer, minutes=1, seconds=1)
+    assert climates.for_entity(SALUS) == COMFORT_SALUS
+    # The other device keeps the default 15 minutes.
+    assert climates.for_entity(AC) == []
+
+    await advance(hass, freezer, minutes=14)
+    assert climates.for_entity(AC) != []
+
+
 async def test_changing_the_comfort_temperature_applies_it_to_a_running_timer(
     hass: HomeAssistant, climates: Climates
 ):

@@ -74,3 +74,8 @@ Vreau să vezi exemplele de automatizări care le-am pus în `docs/yamls` pentru
 
 - Icon-ul dispozitivului are culoarea activă când termostatul chiar e pornit, indiferent de motiv: timer, eveniment, programul propriu sau temperatura scăzută sub minim.
 - Culoarea icon-ului ține doar de starea reală a termostatului, nu de timer sau calendar.
+
+### Interval de verificare per dispozitiv (2026-12-07)
+
+- Intervalul la care un dispozitiv activ este verificat și readus la setările de confort se alege în configurarea fiecărui dispozitiv, în minute.
+- Implicit 15 minute; minimum 1 minut.

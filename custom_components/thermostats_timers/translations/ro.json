@@ -52,7 +52,8 @@
             "temperature": "Temperatura de confort",
             "keywords": "Cuvinte cheie din calendar",
             "lead_time": "Pornește cu atât înainte de eveniment",
-            "months": "Luni cu pornire din calendar"
+            "months": "Luni cu pornire din calendar",
+            "reconcile_minutes": "Verifică la fiecare"
           },
           "data_description": {
             "name": "Apare pe card. Gol: numele entității.",
@@ -60,7 +61,8 @@
             "temperature": "Se setează cât timp e activ un timer sau un eveniment din calendar.",
             "keywords": "Separate prin virgulă, de exemplu: sala mare, bucatarie. Un eveniment contează dacă titlul, locația sau descrierea lui conține unul dintre ele; majusculele și diacriticele nu contează. Gol: dispozitivul ignoră calendarul.",
             "lead_time": "Cu cât timp înainte pornește dispozitivul. Încălzirea în pardoseală are nevoie de ore, aerul condiționat de minute.",
-            "months": "În afara acestor luni evenimentele din calendar nu pornesc dispozitivul. Timerele merg tot anul. Nicio lună aleasă înseamnă tot anul."
+            "months": "În afara acestor luni evenimentele din calendar nu pornesc dispozitivul. Timerele merg tot anul. Nicio lună aleasă înseamnă tot anul.",
+            "reconcile_minutes": "Cât e activ, dispozitivul este verificat la acest interval și readus la setările de confort dacă au fost schimbate. Gol: 15 minute."
           }
         },
         "reconfigure": {
@@ -72,7 +74,8 @@
             "temperature": "Temperatura de confort",
             "keywords": "Cuvinte cheie din calendar",
             "lead_time": "Pornește cu atât înainte de eveniment",
-            "months": "Luni cu pornire din calendar"
+            "months": "Luni cu pornire din calendar",
+            "reconcile_minutes": "Verifică la fiecare"
           },
           "data_description": {
             "name": "Apare pe card. Gol: numele entității.",
@@ -80,7 +83,8 @@
             "temperature": "Se setează cât timp e activ un timer sau un eveniment din calendar.",
             "keywords": "Separate prin virgulă, de exemplu: sala mare, bucatarie. Un eveniment contează dacă titlul, locația sau descrierea lui conține unul dintre ele; majusculele și diacriticele nu contează. Gol: dispozitivul ignoră calendarul.",
             "lead_time": "Cu cât timp înainte pornește dispozitivul. Încălzirea în pardoseală are nevoie de ore, aerul condiționat de minute.",
-            "months": "În afara acestor luni evenimentele din calendar nu pornesc dispozitivul. Timerele merg tot anul. Nicio lună aleasă înseamnă tot anul."
+            "months": "În afara acestor luni evenimentele din calendar nu pornesc dispozitivul. Timerele merg tot anul. Nicio lună aleasă înseamnă tot anul.",
+            "reconcile_minutes": "Cât e activ, dispozitivul este verificat la acest interval și readus la setările de confort dacă au fost schimbate. Gol: 15 minute."
           }
         },
         "modes": {

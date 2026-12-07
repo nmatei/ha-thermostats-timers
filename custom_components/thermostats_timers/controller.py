@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable
 from datetime import datetime, timedelta
+from functools import partial
 import logging
 from typing import Any
 
@@ -41,13 +42,15 @@ from .const import (
     CONF_LEAD_TIME,
     CONF_MONTHS,
     CONF_PRESET_MODE,
+    CONF_RECONCILE_MINUTES,
     CONF_TEMPERATURE,
+    DEFAULT_RECONCILE_MINUTES,
     DEFAULT_TEMPERATURE,
     DOMAIN,
     END_PRESET,
     END_TURN_OFF,
     LIVE_SETTINGS,
-    RECONCILE_MINUTES,
+    MIN_RECONCILE_MINUTES,
     STATE_CALENDAR,
     STATE_IDLE,
     STATE_TIMER,
@@ -92,6 +95,10 @@ class Device:
         self.preset_mode: str | None = config.get(CONF_PRESET_MODE) or None
         self.end_action: str = config.get(CONF_END_ACTION) or END_TURN_OFF
         self.end_preset: str | None = config.get(CONF_END_PRESET) or None
+        self.reconcile_minutes = max(
+            MIN_RECONCILE_MINUTES,
+            int(config.get(CONF_RECONCILE_MINUTES) or DEFAULT_RECONCILE_MINUTES),
+        )
         self.apply_settings(config)
 
         self.timer_ends_at: datetime | None = None
@@ -187,11 +194,14 @@ class TimersController:
                 timedelta(minutes=CALENDAR_REFRESH_MINUTES),
             )
         )
-        self._unsubs.append(
-            async_track_time_interval(
-                self.hass, self._handle_reconcile, timedelta(minutes=RECONCILE_MINUTES)
+        for device in self.devices.values():
+            self._unsubs.append(
+                async_track_time_interval(
+                    self.hass,
+                    partial(self._handle_reconcile, device),
+                    timedelta(minutes=device.reconcile_minutes),
+                )
             )
-        )
         climates = [device.climate_entity for device in self.devices.values()]
         if climates:
             self._unsubs.append(
@@ -293,11 +303,11 @@ class TimersController:
 
     # --- evaluation ----------------------------------------------------------
 
-    async def async_evaluate(self, reconcile: bool = False) -> None:
+    async def async_evaluate(self, reconcile: bool | Device = False) -> None:
         """Turn each device on or back, according to its timer and events.
 
         With `reconcile`, a device that is on is also checked against its
-        comfort settings and corrected.
+        comfort settings and corrected: every device, or only the one given.
         """
         async with self._lock:
             now = dt_util.utcnow()
@@ -314,7 +324,8 @@ class TimersController:
                     or (device.active and self._calendar_unknown(device))
                 )
                 if wanted:
-                    if not device.active or (reconcile and self._drifted(device)):
+                    check = reconcile is True or reconcile is device
+                    if not device.active or (check and self._drifted(device)):
                         await self._apply_comfort(device)
                     if not device.active:
                         # Also when applying failed: the device then counts as
@@ -369,8 +380,8 @@ class TimersController:
         await self._refresh_calendar()
         await self.async_evaluate()
 
-    async def _handle_reconcile(self, _now: datetime) -> None:
-        await self.async_evaluate(reconcile=True)
+    async def _handle_reconcile(self, device: Device, _now: datetime) -> None:
+        await self.async_evaluate(reconcile=device)
 
     async def _handle_climate_change(self, event: HassEvent) -> None:
         """A device that could not be reached answers again: catch up."""

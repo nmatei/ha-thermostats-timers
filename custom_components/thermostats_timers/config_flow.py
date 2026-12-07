@@ -37,13 +37,17 @@ from .const import (
     CONF_MONTHS,
     CONF_NAME,
     CONF_PRESET_MODE,
+    CONF_RECONCILE_MINUTES,
     CONF_TEMPERATURE,
+    DEFAULT_RECONCILE_MINUTES,
     DEFAULT_TEMPERATURE,
     DOMAIN,
     END_ACTIONS,
     END_PRESET,
     END_TURN_OFF,
+    MAX_RECONCILE_MINUTES,
     MAX_TEMPERATURE,
+    MIN_RECONCILE_MINUTES,
     MIN_TEMPERATURE,
     SUBENTRY_DEVICE,
 )
@@ -86,6 +90,15 @@ _DEVICE_SCHEMA = vol.Schema(
                 mode=selector.SelectSelectorMode.DROPDOWN,
             )
         ),
+        vol.Optional(CONF_RECONCILE_MINUTES): selector.NumberSelector(
+            selector.NumberSelectorConfig(
+                min=MIN_RECONCILE_MINUTES,
+                max=MAX_RECONCILE_MINUTES,
+                step=1,
+                unit_of_measurement="min",
+                mode=selector.NumberSelectorMode.BOX,
+            )
+        ),
     }
 )
 _DEVICE_KEYS = [str(key) for key in _DEVICE_SCHEMA.schema]
@@ -93,6 +106,7 @@ _DEVICE_DEFAULTS = {
     CONF_TEMPERATURE: DEFAULT_TEMPERATURE,
     CONF_LEAD_TIME: {"hours": 2, "minutes": 0, "seconds": 0},
     CONF_MONTHS: ALL_MONTHS,
+    CONF_RECONCILE_MINUTES: DEFAULT_RECONCILE_MINUTES,
 }
 
 

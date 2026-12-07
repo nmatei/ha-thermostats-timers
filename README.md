@@ -16,7 +16,7 @@ A device is **active** while a timer runs or a matching calendar event is near o
 
 - When it becomes active, the integration sets the preset (if you chose one), turns the device on if it is off, and sets the comfort temperature, with the HVAC mode if you chose one.
 - When the last timer or event is over, it runs the device's **end action**: return to a preset (for example *Follow Schedule*) or turn off.
-- While active, the device is checked every 15 minutes and put back on its comfort settings if they were changed, and as soon as it answers again after being unreachable.
+- While active, the device is checked every 15 minutes (configurable per device, from 1 minute) and put back on its comfort settings if they were changed, and as soon as it answers again after being unreachable.
 
 ### Calendar
 
@@ -46,6 +46,7 @@ To install manually instead, copy the `custom_components/thermostats_timers` fol
 | Calendar keywords | `albinute` | `sala mare, bucatarie` |
 | Start this long before the event | 2 h | 30 min |
 | Months with calendar start | October – April | all |
+| Check every | 15 min | 15 min |
 | Mode while active | – | `cool` |
 | Preset while active | `Permanent Hold` | – |
 | When it ends | Return to a preset: `Follow Schedule` | Turn off |
@@ -89,7 +90,7 @@ To do more around an event than this integration does (fan speeds, lights), writ
 
 ## Behaviour worth knowing
 
-- **A change made by hand on an active device is undone** within 15 minutes. Change the comfort temperature entity instead, or stop the timer.
+- **A change made by hand on an active device is undone** within the device's check interval (15 minutes unless changed). Change the comfort temperature entity instead, or stop the timer.
 - **The device does not return to "what it was before"**, but to the end action you chose. A thermostat that was on manual hold before the timer is on *Follow Schedule* after it.
 - **Keywords are looked for in the title, location and description alike.** A keyword that is also an ordinary word in your event descriptions will match more than you mean.
 - **After a restart** a timer that ran out in the meantime ends at startup. A device that was on for an event stays on until the calendar can be read again.

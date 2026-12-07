@@ -82,7 +82,7 @@ Upstream: the card (through the timer sensor's attributes and the two actions) a
 - Pushing a tag `vX.Y.Z` that matches `version` in `manifest.json` publishes a GitHub release (`release.yml`).
 
 ## Gotchas
-- **Climate entities are tracked only for becoming available.** Other changes are picked up by the 15-minute reconcile, so a manual change is not undone instantly and two writers cannot loop.
+- **Climate entities are tracked only for becoming available.** Other changes are picked up by the reconcile (per device, `reconcile_minutes`, default 15, minimum 1), so a manual change is not undone instantly and two writers cannot loop.
 - **A select selector with `translation_key=None` fails validation.** `_dropdown` in `config_flow.py` sets the key only when there is one.
 - **A cleared optional form field is missing from the input**, not `None`. The subentry flow drops the form's keys before applying the input, otherwise a cleared field keeps its old value.
 - **`frontend` is an `after_dependency`**, not a dependency: the test environment has no `hass_frontend` package. `async_setup` registers the card only when the frontend is loaded.

@@ -17,6 +17,7 @@ DEVICE_FORM = {
     "keywords": "albinute",
     "lead_time": {"hours": 2, "minutes": 0, "seconds": 0},
     "months": ["10", "11", "12", "1", "2", "3", "4"],
+    "reconcile_minutes": 1,
 }
 
 

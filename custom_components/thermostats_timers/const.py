@@ -29,6 +29,7 @@ CONF_KEYWORDS = "keywords"
 CONF_LEAD_TIME = "lead_time"
 CONF_MONTHS = "months"
 CONF_ICON = "icon"
+CONF_RECONCILE_MINUTES = "reconcile_minutes"
 # Only in the add form: the device whose settings the new one starts from.
 CONF_COPY_FROM = "copy_from"
 # Settings the entities on the device page change while running.
@@ -65,5 +66,8 @@ MAX_TIMER_MINUTES = 24 * 60
 
 # How often the calendar is read again.
 CALENDAR_REFRESH_MINUTES = 5
-# How often an active device is checked against the comfort settings.
-RECONCILE_MINUTES = 15
+# How often an active device is checked against the comfort settings, unless
+# the device sets its own.
+DEFAULT_RECONCILE_MINUTES = 15
+MIN_RECONCILE_MINUTES = 1
+MAX_RECONCILE_MINUTES = 24 * 60

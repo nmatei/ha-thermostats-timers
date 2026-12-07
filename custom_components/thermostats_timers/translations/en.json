@@ -52,7 +52,8 @@
             "temperature": "Comfort temperature",
             "keywords": "Calendar keywords",
             "lead_time": "Start this long before the event",
-            "months": "Months with calendar start"
+            "months": "Months with calendar start",
+            "reconcile_minutes": "Check every"
           },
           "data_description": {
             "name": "Shown on the card. Empty: the name of the entity.",
@@ -60,7 +61,8 @@
             "temperature": "Set while a timer or a calendar event is active.",
             "keywords": "Separated by commas, for example: sala mare, bucatarie. An event counts when its title, location or description contains one of them; capitals and diacritics do not matter. Empty: the device ignores the calendar.",
             "lead_time": "How early the device turns on. Underfloor heating needs hours, an air conditioner minutes.",
-            "months": "Outside these months calendar events do not start the device. Timers work all year. None selected means all year."
+            "months": "Outside these months calendar events do not start the device. Timers work all year. None selected means all year.",
+            "reconcile_minutes": "While active, the device is checked this often and put back on its comfort settings if they were changed. Empty: 15 minutes."
           }
         },
         "reconfigure": {
@@ -72,7 +74,8 @@
             "temperature": "Comfort temperature",
             "keywords": "Calendar keywords",
             "lead_time": "Start this long before the event",
-            "months": "Months with calendar start"
+            "months": "Months with calendar start",
+            "reconcile_minutes": "Check every"
           },
           "data_description": {
             "name": "Shown on the card. Empty: the name of the entity.",
@@ -80,7 +83,8 @@
             "temperature": "Set while a timer or a calendar event is active.",
             "keywords": "Separated by commas, for example: sala mare, bucatarie. An event counts when its title, location or description contains one of them; capitals and diacritics do not matter. Empty: the device ignores the calendar.",
             "lead_time": "How early the device turns on. Underfloor heating needs hours, an air conditioner minutes.",
-            "months": "Outside these months calendar events do not start the device. Timers work all year. None selected means all year."
+            "months": "Outside these months calendar events do not start the device. Timers work all year. None selected means all year.",
+            "reconcile_minutes": "While active, the device is checked this often and put back on its comfort settings if they were changed. Empty: 15 minutes."
           }
         },
         "modes": {
