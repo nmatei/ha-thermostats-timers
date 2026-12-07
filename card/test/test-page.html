@@ -65,6 +65,7 @@
         'mdi:calendar-clock': '📅',
         'mdi:thermostat': '🌡',
         'mdi:alert-circle-outline': '⚠',
+        'mdi:star': '★',
       };
       customElements.define(
         'ha-icon',
@@ -93,6 +94,7 @@
       // URL parameters: ?theme=light, ?lang=ro, ?width=330, ?title=…,
       // ?durations=30,60,120, ?timer=N (device N has a timer; repeatable),
       // ?event=N (device N is on for a calendar event), ?error=N,
+      // ?icon=N (device N has its own icon),
       // ?empty (no devices), ?click=<css selector> (repeatable).
       const params = new URLSearchParams(location.search);
       if (params.get('theme') === 'light') document.documentElement.dataset.theme = 'light';
@@ -118,6 +120,7 @@
       });
       const events = new Set(params.getAll('event').map((index) => DEVICES[Number(index)].key));
       const errors = new Set(params.getAll('error').map((index) => DEVICES[Number(index)].key));
+      const icons = new Set(params.getAll('icon').map((index) => DEVICES[Number(index)].key));
 
       const card = document.createElement('thermostats-timers-card');
       card.setConfig({
@@ -151,6 +154,7 @@
             attributes: {
               friendly_name: `${device.name} Timer`,
               climate_entity: `climate.${device.key}`,
+              device_icon: icons.has(device.key) ? 'mdi:star' : null,
               temperature: 21,
               timer_ends_at: timer?.ends_at ?? null,
               timer_minutes: timer?.minutes ?? null,

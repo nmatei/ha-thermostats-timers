@@ -4,13 +4,17 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
+import pytest
+
 from custom_components.thermostats_timers.schedule import (
     Event,
     current_event,
+    format_months,
     in_months,
     matches,
     next_change,
     parse_keywords,
+    parse_months,
 )
 
 NOON = datetime(2026, 12, 6, 12, 0, tzinfo=timezone.utc)
@@ -78,3 +82,27 @@ def test_no_months_chosen_means_all_year():
     assert in_months(None, 7)
     assert in_months([10, 11, 12, 1, 2, 3, 4], 12)
     assert not in_months([10, 11, 12, 1, 2, 3, 4], 7)
+
+
+def test_months_are_read_as_numbers_and_ranges():
+    assert parse_months("10-4") == [10, 11, 12, 1, 2, 3, 4]
+    assert parse_months("3, 6-8") == [3, 6, 7, 8]
+    assert parse_months(" 5 ; 5 - 5 ") == [5]
+    assert parse_months("") == []
+    assert parse_months(None) == []
+
+
+@pytest.mark.parametrize("text", ["13", "0", "oct", "1-", "1-2-3", "4-13"])
+def test_months_that_are_not_months_are_refused(text):
+    with pytest.raises(ValueError):
+        parse_months(text)
+
+
+def test_months_are_written_as_the_shortest_ranges():
+    assert format_months([10, 11, 12, 1, 2, 3, 4]) == "10-4"
+    assert format_months([6, 10, 11, 12, 1]) == "6, 10-1"
+    assert format_months([3]) == "3"
+    assert format_months([]) == ""
+    assert format_months(range(1, 13)) == ""
+    for text in ("10-4", "6, 10-1", "1-3, 5, 7-9"):
+        assert format_months(parse_months(text)) == text

@@ -35,9 +35,20 @@
       "step": {
         "user": {
           "title": "Add device",
+          "description": "Start from the settings of a device already added, then change what differs. Leave it empty to start from scratch.",
+          "data": {
+            "copy_from": "Copy settings from"
+          },
+          "data_description": {
+            "copy_from": "Everything is copied except the thermostat or air conditioner itself and the name."
+          }
+        },
+        "device": {
+          "title": "Add device",
           "data": {
             "climate_entity": "Thermostat or air conditioner",
             "name": "Name",
+            "icon": "Icon",
             "temperature": "Comfort temperature",
             "keywords": "Calendar keywords",
             "lead_time": "Start this long before the event",
@@ -45,6 +56,7 @@
           },
           "data_description": {
             "name": "Shown on the card. Empty: the name of the entity.",
+            "icon": "Shown on the card. Empty: the icon of the entity.",
             "temperature": "Set while a timer or a calendar event is active.",
             "keywords": "Separated by commas, for example: sala mare, bucatarie. An event counts when its title, location or description contains one of them; capitals and diacritics do not matter. Empty: the device ignores the calendar.",
             "lead_time": "How early the device turns on. Underfloor heating needs hours, an air conditioner minutes.",
@@ -56,6 +68,7 @@
           "data": {
             "climate_entity": "Thermostat or air conditioner",
             "name": "Name",
+            "icon": "Icon",
             "temperature": "Comfort temperature",
             "keywords": "Calendar keywords",
             "lead_time": "Start this long before the event",
@@ -63,6 +76,7 @@
           },
           "data_description": {
             "name": "Shown on the card. Empty: the name of the entity.",
+            "icon": "Shown on the card. Empty: the icon of the entity.",
             "temperature": "Set while a timer or a calendar event is active.",
             "keywords": "Separated by commas, for example: sala mare, bucatarie. An event counts when its title, location or description contains one of them; capitals and diacritics do not matter. Empty: the device ignores the calendar.",
             "lead_time": "How early the device turns on. Underfloor heating needs hours, an air conditioner minutes.",
@@ -134,11 +148,25 @@
     "number": {
       "comfort_temperature": {
         "name": "Comfort temperature"
+      },
+      "lead_time": {
+        "name": "Start before the event"
       }
     },
     "switch": {
       "calendar": {
         "name": "Start for calendar events"
+      }
+    },
+    "text": {
+      "keywords": {
+        "name": "Calendar keywords"
+      },
+      "months": {
+        "name": "Months with calendar start"
+      },
+      "icon": {
+        "name": "Icon"
       }
     }
   },
@@ -156,6 +184,11 @@
     "cancel_timer": {
       "name": "Cancel timer",
       "description": "Stops the timer. The device returns unless a calendar event still needs it."
+    }
+  },
+  "exceptions": {
+    "invalid_months": {
+      "message": "\"{value}\" is not a list of months. Write month numbers or ranges, for example: 10-4 or 10-4, 6. Empty means all year."
     }
   }
 }

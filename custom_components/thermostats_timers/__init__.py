@@ -55,6 +55,8 @@ async def _async_entry_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
     controller: TimersController | None = hass.data[DOMAIN].get(entry.entry_id)
     if controller is None or controller.signature != config_signature(entry):
         await hass.config_entries.async_reload(entry.entry_id)
+    else:
+        await controller.async_settings_changed()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

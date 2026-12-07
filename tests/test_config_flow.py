@@ -12,6 +12,7 @@ from .conftest import AC, CALENDAR, SALUS, SALUS_DEVICE, Climates, setup_entry
 
 DEVICE_FORM = {
     "climate_entity": SALUS,
+    "icon": "mdi:bee",
     "temperature": 21,
     "keywords": "albinute",
     "lead_time": {"hours": 2, "minutes": 0, "seconds": 0},
@@ -19,14 +20,35 @@ DEVICE_FORM = {
 }
 
 
-async def add_device(hass: HomeAssistant, entry, form: dict):
+async def start_adding(hass: HomeAssistant, entry, copy_from: str | None = None):
+    """Open the add flow up to the device form."""
     result = await hass.config_entries.subentries.async_init(
         (entry.entry_id, SUBENTRY_DEVICE), context={"source": SOURCE_USER}
     )
-    assert result["type"] is FlowResultType.FORM and result["step_id"] == "user"
+    if entry.subentries:
+        # With devices already there, the flow first offers to copy one.
+        assert result["type"] is FlowResultType.FORM and result["step_id"] == "user"
+        result = await hass.config_entries.subentries.async_configure(
+            result["flow_id"], {"copy_from": copy_from} if copy_from else {}
+        )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "device"
+    return result
+
+
+async def add_device(hass: HomeAssistant, entry, form: dict):
+    result = await start_adding(hass, entry)
     return await hass.config_entries.subentries.async_configure(
         result["flow_id"], form
     )
+
+
+def suggested(result) -> dict:
+    """What a form comes filled in with."""
+    return {
+        str(key): key.description["suggested_value"]
+        for key in result["data_schema"].schema
+        if key.description and "suggested_value" in key.description
+    }
 
 
 async def test_entry_is_created_with_the_chosen_calendar(
@@ -88,9 +110,17 @@ async def test_adding_a_thermostat_offers_its_presets_and_creates_its_entities(
         "end_preset": "Follow Schedule",
     }
     # The entry reloaded with the new device.
-    assert hass.states.get("sensor.albinute_timer").state == "idle"
-    assert hass.states.get("number.albinute_comfort_temperature") is not None
+    timer = hass.states.get("sensor.albinute_timer")
+    assert timer.state == "idle"
+    assert timer.attributes["device_icon"] == "mdi:bee"
+    assert hass.states.get("number.albinute_comfort_temperature").state == "21.0"
     assert hass.states.get("switch.albinute_start_for_calendar_events") is not None
+    # The calendar settings can be seen and changed on the device page.
+    assert hass.states.get("text.albinute_calendar_keywords").state == "albinute"
+    assert hass.states.get("number.albinute_start_before_the_event").state == "120.0"
+    assert hass.states.get("text.albinute_months_with_calendar_start").state == "10-4"
+    icon = hass.states.get("text.albinute_icon")
+    assert icon.state == "mdi:bee" and icon.attributes["icon"] == "mdi:bee"
 
 
 async def test_device_without_presets_can_only_be_turned_off(
@@ -180,3 +210,82 @@ async def test_reconfiguring_a_device_keeps_what_was_not_changed(
         "end_action": "preset",
         "end_preset": "Follow Schedule",
     }
+
+
+async def test_a_new_device_can_start_from_the_settings_of_another(
+    hass: HomeAssistant, climates: Climates
+):
+    entry = await setup_entry(
+        hass, [{**SALUS_DEVICE, "months": ["10", "11"], "icon": "mdi:bee"}]
+    )
+    (subentry_id,) = entry.subentries
+    result = await start_adding(hass, entry, copy_from=subentry_id)
+    # Everything but the climate entity and the name is filled in.
+    copied = {
+        "icon": "mdi:bee",
+        "temperature": 21.0,
+        "keywords": "albinute",
+        "lead_time": {"hours": 2, "minutes": 0, "seconds": 0},
+        "months": ["10", "11"],
+    }
+    assert suggested(result) == copied
+
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {**copied, "climate_entity": AC}
+    )
+    assert result["step_id"] == "modes"
+    # The air conditioner has no presets: what was copied about them is dropped.
+    assert suggested(result) == {"end_action": "turn_off"}
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"hvac_mode": "cool", "end_action": "turn_off"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "AC Kitchen"
+    assert result["data"] == {
+        **copied,
+        "climate_entity": AC,
+        "hvac_mode": "cool",
+        "end_action": "turn_off",
+    }
+
+
+async def test_adding_without_copying_starts_from_the_defaults(
+    hass: HomeAssistant, climates: Climates
+):
+    entry = await setup_entry(hass, [SALUS_DEVICE])
+    result = await start_adding(hass, entry)
+    assert "keywords" not in suggested(result)
+    assert suggested(result)["temperature"] == 21.0
+
+
+async def test_reconfiguring_only_the_comfort_temperature_reaches_the_running_device(
+    hass: HomeAssistant, climates: Climates
+):
+    entry = await setup_entry(hass, [SALUS_DEVICE])
+    controller = hass.data[DOMAIN][entry.entry_id]
+    (subentry_id,) = entry.subentries
+    result = await entry.start_subentry_reconfigure_flow(hass, subentry_id)
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {
+            "climate_entity": SALUS,
+            "temperature": 19,
+            "keywords": "albinute, cor",
+            "lead_time": {"hours": 2, "minutes": 0, "seconds": 0},
+        },
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {
+            "preset_mode": "Permanent Hold",
+            "end_action": "preset",
+            "end_preset": "Follow Schedule",
+        },
+    )
+    assert result["type"] is FlowResultType.ABORT
+    await hass.async_block_till_done()
+
+    # Not reloaded, and the new values are in use.
+    assert hass.data[DOMAIN][entry.entry_id] is controller
+    assert hass.states.get("number.albinute_comfort_temperature").state == "19.0"
+    assert hass.states.get("text.albinute_calendar_keywords").state == "albinute, cor"

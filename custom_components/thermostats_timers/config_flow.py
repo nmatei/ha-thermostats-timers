@@ -27,9 +27,11 @@ from .const import (
     ALL_MONTHS,
     CONF_CALENDAR,
     CONF_CLIMATE_ENTITY,
+    CONF_COPY_FROM,
     CONF_END_ACTION,
     CONF_END_PRESET,
     CONF_HVAC_MODE,
+    CONF_ICON,
     CONF_KEYWORDS,
     CONF_LEAD_TIME,
     CONF_MONTHS,
@@ -62,6 +64,7 @@ _DEVICE_SCHEMA = vol.Schema(
             selector.EntitySelectorConfig(domain="climate")
         ),
         vol.Optional(CONF_NAME): selector.TextSelector(),
+        vol.Optional(CONF_ICON): selector.IconSelector(),
         vol.Required(CONF_TEMPERATURE): selector.NumberSelector(
             selector.NumberSelectorConfig(
                 min=MIN_TEMPERATURE,
@@ -139,13 +142,47 @@ class DeviceSubentryFlow(ConfigSubentryFlow):
     def __init__(self) -> None:
         # Values of the device being added or changed, both forms together.
         self._device: dict[str, Any] = {}
+        # The values came from another device and may not fit this one.
+        self._copied = False
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        if not self._device:
-            self._device = dict(_DEVICE_DEFAULTS)
-        return await self._device_step("user", user_input)
+        """Offer to start from the settings of a device already there."""
+        devices = self._get_entry().subentries
+        self._device = dict(_DEVICE_DEFAULTS)
+        if not devices:
+            return await self.async_step_device()
+        if user_input is not None:
+            if source := devices.get(user_input.get(CONF_COPY_FROM, "")):
+                self._copied = True
+                self._device = {
+                    key: value
+                    for key, value in source.data.items()
+                    if key != CONF_CLIMATE_ENTITY
+                }
+            return await self.async_step_device()
+        options = [
+            selector.SelectOptionDict(value=subentry_id, label=subentry.title)
+            for subentry_id, subentry in devices.items()
+        ]
+        return self.async_show_form(
+            step_id="user",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(CONF_COPY_FROM): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=options, mode=selector.SelectSelectorMode.DROPDOWN
+                        )
+                    )
+                }
+            ),
+        )
+
+    async def async_step_device(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        return await self._device_step("device", user_input)
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
@@ -198,24 +235,29 @@ class DeviceSubentryFlow(ConfigSubentryFlow):
         hvac_modes = [
             str(m) for m in attributes.get("hvac_modes") or [] if m != STATE_OFF
         ]
-        # Values chosen earlier stay selectable while the entity is not there
-        # to report them.
         for key, options in (
             (CONF_PRESET_MODE, presets),
             (CONF_END_PRESET, presets),
             (CONF_HVAC_MODE, hvac_modes),
         ):
             if (value := self._device.get(key)) and value not in options:
-                options.append(value)
+                if self._copied:
+                    # The device copied from had it, this one does not.
+                    del self._device[key]
+                else:
+                    # Chosen earlier: stays selectable while the entity is
+                    # not there to report it.
+                    options.append(value)
+        end_actions = END_ACTIONS if presets else [END_TURN_OFF]
+        if self._device.get(CONF_END_ACTION) not in end_actions:
+            self._device.pop(CONF_END_ACTION, None)
 
         fields: dict[Any, Any] = {}
         if hvac_modes:
             fields[vol.Optional(CONF_HVAC_MODE)] = _dropdown(hvac_modes)
         if presets:
             fields[vol.Optional(CONF_PRESET_MODE)] = _dropdown(presets)
-        fields[vol.Required(CONF_END_ACTION)] = _dropdown(
-            END_ACTIONS if presets else [END_TURN_OFF], "end_action"
-        )
+        fields[vol.Required(CONF_END_ACTION)] = _dropdown(end_actions, "end_action")
         if presets:
             fields[vol.Optional(CONF_END_PRESET)] = _dropdown(presets)
         schema = vol.Schema(fields)

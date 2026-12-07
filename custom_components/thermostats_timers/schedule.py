@@ -53,6 +53,45 @@ def in_months(months: Iterable[int] | None, month: int) -> bool:
     return not chosen or month in chosen
 
 
+def parse_months(text: str | None) -> list[int]:
+    """Months as typed on the device page: "10-4, 6". Empty means all year.
+
+    A range may run over the end of the year. Raises ValueError otherwise.
+    """
+    months: list[int] = []
+    for part in (text or "").replace(";", ",").split(","):
+        if not part.strip():
+            continue
+        first, dash, last = part.partition("-")
+        start, end = int(first), int(last) if dash else int(first)
+        if not (1 <= start <= 12 and 1 <= end <= 12):
+            raise ValueError(part.strip())
+        month = start
+        while True:
+            if month not in months:
+                months.append(month)
+            if month == end:
+                break
+            month = month % 12 + 1
+    return months
+
+
+def format_months(months: Iterable[int] | None) -> str:
+    """The shortest text `parse_months` reads back: [10, 11, 12, 1] is "10-1"."""
+    chosen = set(months or ())
+    if len(chosen) == 12:
+        return ""
+    parts = []
+    for start in sorted(chosen):
+        if (start - 2) % 12 + 1 in chosen:
+            continue
+        end = start
+        while end % 12 + 1 in chosen:
+            end = end % 12 + 1
+        parts.append(str(start) if end == start else f"{start}-{end}")
+    return ", ".join(parts)
+
+
 def current_event(
     events: Iterable[Event], keywords: Iterable[str], lead: timedelta, now: datetime
 ) -> Event | None:

@@ -36,6 +36,7 @@ from .const import (
     CONF_END_ACTION,
     CONF_END_PRESET,
     CONF_HVAC_MODE,
+    CONF_ICON,
     CONF_KEYWORDS,
     CONF_LEAD_TIME,
     CONF_MONTHS,
@@ -45,6 +46,7 @@ from .const import (
     DOMAIN,
     END_PRESET,
     END_TURN_OFF,
+    LIVE_SETTINGS,
     RECONCILE_MINUTES,
     STATE_CALENDAR,
     STATE_IDLE,
@@ -63,15 +65,16 @@ _NOT_READY = (STATE_UNAVAILABLE, STATE_UNKNOWN)
 def config_signature(entry: ConfigEntry) -> dict[str, Any]:
     """Everything that needs a reload when it changes.
 
-    The comfort temperature is left out: the number entity changes it while
-    running, and a reload would tear that entity down under its own call.
+    The settings changed on the device page are left out: a reload would
+    tear the entity down under its own call. `async_settings_changed` takes
+    them over instead.
     """
     return {
         "data": dict(entry.data),
         "devices": {
             subentry_id: {
                 "title": subentry.title,
-                **{k: v for k, v in subentry.data.items() if k != CONF_TEMPERATURE},
+                **{k: v for k, v in subentry.data.items() if k not in LIVE_SETTINGS},
             }
             for subentry_id, subentry in entry.subentries.items()
         },
@@ -85,17 +88,11 @@ class Device:
         self.subentry_id = subentry_id
         self.name = name
         self.climate_entity: str = config[CONF_CLIMATE_ENTITY]
-        self.temperature = float(config.get(CONF_TEMPERATURE) or DEFAULT_TEMPERATURE)
         self.hvac_mode: str | None = config.get(CONF_HVAC_MODE) or None
         self.preset_mode: str | None = config.get(CONF_PRESET_MODE) or None
         self.end_action: str = config.get(CONF_END_ACTION) or END_TURN_OFF
         self.end_preset: str | None = config.get(CONF_END_PRESET) or None
-        self.keywords = parse_keywords(config.get(CONF_KEYWORDS))
-        lead = config.get(CONF_LEAD_TIME) or {}
-        self.lead = timedelta(
-            hours=lead.get("hours", 0), minutes=lead.get("minutes", 0)
-        )
-        self.months = [int(month) for month in config.get(CONF_MONTHS) or []]
+        self.apply_settings(config)
 
         self.timer_ends_at: datetime | None = None
         self.timer_minutes: int | None = None
@@ -106,6 +103,18 @@ class Device:
         # action succeeded. Stored, so a restart still knows it has to revert.
         self.active = False
         self.last_error: str | None = None
+
+    def apply_settings(self, config: dict[str, Any]) -> None:
+        """The settings that change without a reload (`LIVE_SETTINGS`)."""
+        self.temperature = float(config.get(CONF_TEMPERATURE) or DEFAULT_TEMPERATURE)
+        self.icon: str | None = config.get(CONF_ICON) or None
+        self.keywords_text: str = config.get(CONF_KEYWORDS) or ""
+        self.keywords = parse_keywords(self.keywords_text)
+        lead = config.get(CONF_LEAD_TIME) or {}
+        self.lead = timedelta(
+            hours=lead.get("hours", 0), minutes=lead.get("minutes", 0)
+        )
+        self.months = [int(month) for month in config.get(CONF_MONTHS) or []]
 
     @property
     def state(self) -> str:
@@ -254,13 +263,28 @@ class TimersController:
         await self._save()
         await self.async_evaluate()
 
-    async def async_set_temperature(self, device: Device, temperature: float) -> None:
-        device.temperature = temperature
+    async def async_set_setting(self, device: Device, key: str, value: Any) -> None:
+        """Write one of `LIVE_SETTINGS` into the subentry; empty removes it."""
         subentry = self.entry.subentries[device.subentry_id]
-        self.hass.config_entries.async_update_subentry(
-            self.entry, subentry, data={**subentry.data, CONF_TEMPERATURE: temperature}
-        )
+        data = {k: v for k, v in subentry.data.items() if k != key}
+        if value not in (None, "", []):
+            data[key] = value
+        self.hass.config_entries.async_update_subentry(self.entry, subentry, data=data)
+        await self.async_settings_changed()
+
+    async def async_settings_changed(self) -> None:
+        """Take over the settings that `config_signature` leaves out."""
+        before = self._longest_lead()
+        for device in self.devices.values():
+            if subentry := self.entry.subentries.get(device.subentry_id):
+                device.apply_settings(dict(subentry.data))
+        if self._longest_lead() > before:
+            # Events further ahead count now.
+            await self._refresh_calendar()
         await self.async_evaluate(reconcile=True)
+
+    def _longest_lead(self) -> timedelta:
+        return max((d.lead for d in self.devices.values()), default=timedelta())
 
     async def async_set_calendar_enabled(self, device: Device, enabled: bool) -> None:
         device.calendar_enabled = enabled
@@ -363,7 +387,7 @@ class TimersController:
         if not self.calendar:
             return
         now = dt_util.utcnow()
-        longest = max((d.lead for d in self.devices.values()), default=timedelta())
+        longest = self._longest_lead()
         try:
             response = await self.hass.services.async_call(
                 "calendar",

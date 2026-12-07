@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.util import dt as dt_util
 
 from .conftest import AC, AC_DEVICE, SALUS, SALUS_DEVICE, Climates, setup_entry
@@ -191,3 +192,111 @@ async def test_event_that_ended_while_down_returns_the_device_at_startup(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert climates.for_entity(SALUS) == BACK_SALUS
+
+
+KEYWORDS = "text.albinute_calendar_keywords"
+MONTHS = "text.albinute_months_with_calendar_start"
+LEAD_TIME = "number.albinute_start_before_the_event"
+
+
+async def set_value(hass: HomeAssistant, entity_id: str, value) -> None:
+    await hass.services.async_call(
+        entity_id.split(".")[0],
+        "set_value",
+        {"entity_id": entity_id, "value": value},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+
+
+async def test_keywords_changed_on_the_device_page_count_at_once(
+    hass: HomeAssistant, climates: Climates
+):
+    climates.add_event(hours(1), hours(3), summary="Repetiții cor")
+    entry = await setup_entry(hass, [SALUS_DEVICE])
+    assert climates.log == []
+
+    await set_value(hass, KEYWORDS, "albinute, cor")
+    assert climates.for_entity(SALUS) == COMFORT_SALUS
+    assert hass.states.get(SALUS_TIMER).state == "calendar"
+    assert hass.states.get(KEYWORDS).state == "albinute, cor"
+    (subentry,) = entry.subentries.values()
+    assert subentry.data["keywords"] == "albinute, cor"
+
+    climates.clear()
+    await set_value(hass, KEYWORDS, "")
+    assert climates.for_entity(SALUS) == BACK_SALUS
+    (subentry,) = entry.subentries.values()
+    assert "keywords" not in subentry.data
+
+
+async def test_lead_time_changed_on_the_device_page_counts_at_once(
+    hass: HomeAssistant, climates: Climates
+):
+    # Starts in 2 h 30 min; the device is set to start 2 h ahead.
+    climates.add_event(hours(2.5), hours(4), summary="Albinute")
+    entry = await setup_entry(hass, [SALUS_DEVICE])
+    assert hass.states.get(LEAD_TIME).state == "120.0"
+    assert climates.log == []
+
+    await set_value(hass, LEAD_TIME, 150)
+    assert climates.for_entity(SALUS) == COMFORT_SALUS
+    (subentry,) = entry.subentries.values()
+    assert subentry.data["lead_time"] == {"hours": 2, "minutes": 30, "seconds": 0}
+
+
+async def test_a_longer_lead_time_reads_the_calendar_further_ahead(
+    hass: HomeAssistant, climates: Climates
+):
+    await setup_entry(hass, [AC_DEVICE])
+    # Added after the calendar was read.
+    climates.add_event(hours(5), hours(6), summary="Sala mare")
+    await set_value(hass, "number.ac_kitchen_start_before_the_event", 6 * 60)
+    assert hass.states.get("sensor.ac_kitchen_timer").state == "calendar"
+
+
+async def test_months_changed_on_the_device_page_count_at_once(
+    hass: HomeAssistant, climates: Climates
+):
+    climates.add_event(hours(1), hours(3), summary="Albinute")
+    entry = await setup_entry(hass, [SALUS_DEVICE])
+    assert hass.states.get(MONTHS).state == ""
+    assert climates.for_entity(SALUS) == COMFORT_SALUS
+
+    # It is December.
+    climates.clear()
+    await set_value(hass, MONTHS, "4-10")
+    assert climates.for_entity(SALUS) == BACK_SALUS
+    (subentry,) = entry.subentries.values()
+    assert subentry.data["months"] == ["4", "5", "6", "7", "8", "9", "10"]
+
+    climates.clear()
+    await set_value(hass, MONTHS, "10 - 4")
+    assert climates.for_entity(SALUS) == COMFORT_SALUS
+    assert hass.states.get(MONTHS).state == "10-4"
+
+
+async def test_months_that_cannot_be_read_are_refused(
+    hass: HomeAssistant, climates: Climates
+):
+    entry = await setup_entry(hass, [{**SALUS_DEVICE, "months": ["10", "11"]}])
+    for wrong in ("13", "oct", "0-4"):
+        with pytest.raises(ServiceValidationError):
+            await set_value(hass, MONTHS, wrong)
+    (subentry,) = entry.subentries.values()
+    assert subentry.data["months"] == ["10", "11"]
+
+
+async def test_icon_changed_on_the_device_page_reaches_the_card(
+    hass: HomeAssistant, climates: Climates
+):
+    entry = await setup_entry(hass, [SALUS_DEVICE])
+    assert hass.states.get(SALUS_TIMER).attributes["device_icon"] is None
+
+    await set_value(hass, "text.albinute_icon", "mdi:bee")
+    assert hass.states.get(SALUS_TIMER).attributes["device_icon"] == "mdi:bee"
+    assert hass.states.get("text.albinute_icon").attributes["icon"] == "mdi:bee"
+    (subentry,) = entry.subentries.values()
+    assert subentry.data["icon"] == "mdi:bee"
+    # Changing the icon drives nothing.
+    assert climates.log == []

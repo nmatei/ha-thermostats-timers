@@ -222,9 +222,11 @@ class ThermostatsTimersCard extends LitElement {
 
     return html`<div class="device ${sensor.state === 'idle' ? '' : 'active'}">
       <button class="who" @click=${() => this._moreInfo(climateId)}>
-        ${climate
-          ? html`<ha-state-icon .hass=${hass} .stateObj=${climate}></ha-state-icon>`
-          : html`<ha-icon icon="mdi:thermostat"></ha-icon>`}
+        ${attributes.device_icon
+          ? html`<ha-icon .icon=${attributes.device_icon}></ha-icon>`
+          : climate
+            ? html`<ha-state-icon .hass=${hass} .stateObj=${climate}></ha-state-icon>`
+            : html`<ha-icon icon="mdi:thermostat"></ha-icon>`}
         <span class="names">
           <span class="name">${name}</span>
           <span class="sub">${this._summary(climate)}</span>
@@ -604,7 +606,12 @@ class ThermostatsTimersCardEditor extends LitElement {
       {
         name: 'entities',
         selector: {
-          entity: { multiple: true, filter: { integration: DOMAIN, domain: 'sensor' } },
+          entity: {
+            multiple: true,
+            // Drag handles: the card shows the devices in this order.
+            reorder: true,
+            filter: { integration: DOMAIN, domain: 'sensor' },
+          },
         },
       },
       { name: 'durations', selector: { text: {} } },

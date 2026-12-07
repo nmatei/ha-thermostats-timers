@@ -54,3 +54,11 @@ Vreau să vezi exemplele de automatizări care le-am pus în `docs/yamls` pentru
 - Timpul rămas se afișează pe același rând cu numele termostatului, în partea dreaptă.
 - Cercurile cu duratele sunt ascunse; apar doar când apăs un buton de pornire timer, aflat tot pe primul rând.
 - Butonul de pornire este tot un cerc: conturul albastru arată 1 h cât nu rulează niciun timer, iar cât un timer e activ arată durata timer-ului pornit.
+
+### Setări pe pagina dispozitivului, copiere, icon (2026-12-07)
+
+- Pe pagina dispozitivului vreau să văd și să pot schimba rapid, pe lângă temperatura de confort: cuvintele cheie din calendar, cu cât timp înainte de eveniment pornește și lunile cu pornire din calendar.
+- Lunile se scriu ca text, cu intervale: „10-4” (octombrie–aprilie), „10-4, 6”; gol înseamnă tot anul.
+- La adăugarea unui dispozitiv pot copia setările unui dispozitiv existent, apoi schimb termostatul și ce mai diferă.
+- Pot alege un icon pentru fiecare dispozitiv (ex. `mdi:bee`), care apare pe card în locul celui implicit. Icon-ul se vede și se poate schimba și pe pagina dispozitivului.
+- În configurarea cardului pot reordona dispozitivele cu drag & drop.

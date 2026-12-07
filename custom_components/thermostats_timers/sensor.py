@@ -68,6 +68,7 @@ class TimerSensor(DeviceEntity, SensorEntity):
         event = device.event
         return {
             "climate_entity": device.climate_entity,
+            "device_icon": device.icon,
             "temperature": device.temperature,
             "timer_ends_at": device.timer_ends_at.isoformat()
             if device.timer_ends_at

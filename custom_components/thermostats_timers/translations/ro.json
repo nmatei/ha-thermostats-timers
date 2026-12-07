@@ -35,9 +35,20 @@
       "step": {
         "user": {
           "title": "Adaugă dispozitiv",
+          "description": "Pornește de la setările unui dispozitiv deja adăugat, apoi schimbă ce diferă. Lasă gol ca să pornești de la zero.",
+          "data": {
+            "copy_from": "Copiază setările de la"
+          },
+          "data_description": {
+            "copy_from": "Se copiază tot, în afară de termostat sau aerul condiționat și de nume."
+          }
+        },
+        "device": {
+          "title": "Adaugă dispozitiv",
           "data": {
             "climate_entity": "Termostat sau aer condiționat",
             "name": "Nume",
+            "icon": "Icon",
             "temperature": "Temperatura de confort",
             "keywords": "Cuvinte cheie din calendar",
             "lead_time": "Pornește cu atât înainte de eveniment",
@@ -45,6 +56,7 @@
           },
           "data_description": {
             "name": "Apare pe card. Gol: numele entității.",
+            "icon": "Apare pe card. Gol: icon-ul entității.",
             "temperature": "Se setează cât timp e activ un timer sau un eveniment din calendar.",
             "keywords": "Separate prin virgulă, de exemplu: sala mare, bucatarie. Un eveniment contează dacă titlul, locația sau descrierea lui conține unul dintre ele; majusculele și diacriticele nu contează. Gol: dispozitivul ignoră calendarul.",
             "lead_time": "Cu cât timp înainte pornește dispozitivul. Încălzirea în pardoseală are nevoie de ore, aerul condiționat de minute.",
@@ -56,6 +68,7 @@
           "data": {
             "climate_entity": "Termostat sau aer condiționat",
             "name": "Nume",
+            "icon": "Icon",
             "temperature": "Temperatura de confort",
             "keywords": "Cuvinte cheie din calendar",
             "lead_time": "Pornește cu atât înainte de eveniment",
@@ -63,6 +76,7 @@
           },
           "data_description": {
             "name": "Apare pe card. Gol: numele entității.",
+            "icon": "Apare pe card. Gol: icon-ul entității.",
             "temperature": "Se setează cât timp e activ un timer sau un eveniment din calendar.",
             "keywords": "Separate prin virgulă, de exemplu: sala mare, bucatarie. Un eveniment contează dacă titlul, locația sau descrierea lui conține unul dintre ele; majusculele și diacriticele nu contează. Gol: dispozitivul ignoră calendarul.",
             "lead_time": "Cu cât timp înainte pornește dispozitivul. Încălzirea în pardoseală are nevoie de ore, aerul condiționat de minute.",
@@ -134,11 +148,25 @@
     "number": {
       "comfort_temperature": {
         "name": "Temperatura de confort"
+      },
+      "lead_time": {
+        "name": "Pornește înainte de eveniment"
       }
     },
     "switch": {
       "calendar": {
         "name": "Pornire la evenimente din calendar"
+      }
+    },
+    "text": {
+      "keywords": {
+        "name": "Cuvinte cheie din calendar"
+      },
+      "months": {
+        "name": "Luni cu pornire din calendar"
+      },
+      "icon": {
+        "name": "Icon"
       }
     }
   },
@@ -156,6 +184,11 @@
     "cancel_timer": {
       "name": "Anulează timer",
       "description": "Oprește timer-ul. Dispozitivul revine, dacă nu mai are nevoie de el un eveniment din calendar."
+    }
+  },
+  "exceptions": {
+    "invalid_months": {
+      "message": "„{value}” nu este o listă de luni. Scrie numere de luni sau intervale, de exemplu: 10-4 sau 10-4, 6. Gol înseamnă tot anul."
     }
   }
 }

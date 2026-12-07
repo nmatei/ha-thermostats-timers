@@ -6,7 +6,7 @@ from homeassistant.const import Platform
 
 DOMAIN = "thermostats_timers"
 VERSION = "0.1.0"
-PLATFORMS = [Platform.SENSOR, Platform.NUMBER, Platform.SWITCH]
+PLATFORMS = [Platform.SENSOR, Platform.NUMBER, Platform.SWITCH, Platform.TEXT]
 
 CARD_FILENAME = "thermostats-timers-card.js"
 CARD_URL = f"/{DOMAIN}/{CARD_FILENAME}"
@@ -28,6 +28,17 @@ CONF_END_PRESET = "end_preset"
 CONF_KEYWORDS = "keywords"
 CONF_LEAD_TIME = "lead_time"
 CONF_MONTHS = "months"
+CONF_ICON = "icon"
+# Only in the add form: the device whose settings the new one starts from.
+CONF_COPY_FROM = "copy_from"
+# Settings the entities on the device page change while running.
+LIVE_SETTINGS = (
+    CONF_TEMPERATURE,
+    CONF_KEYWORDS,
+    CONF_LEAD_TIME,
+    CONF_MONTHS,
+    CONF_ICON,
+)
 
 END_PRESET = "preset"
 END_TURN_OFF = "turn_off"
@@ -36,6 +47,8 @@ END_ACTIONS = [END_PRESET, END_TURN_OFF]
 DEFAULT_TEMPERATURE = 21.0
 MIN_TEMPERATURE = 5.0
 MAX_TEMPERATURE = 35.0
+# Just under a day: the form's duration field has no days.
+MAX_LEAD_MINUTES = 23 * 60 + 55
 ALL_MONTHS = [str(month) for month in range(1, 13)]
 
 # Sensor states: why the device is held at the comfort temperature.
