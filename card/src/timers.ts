@@ -57,6 +57,16 @@ export function started(startsAt: string | null | undefined, now: number): boole
   return Number.isFinite(start) && start <= now;
 }
 
+/**
+ * Whether a climate entity is heating or cooling right now, whoever asked for it.
+ * `hvac_action` decides when the entity reports it: a thermostat following its
+ * own schedule is never in the state `off`, so its state says nothing.
+ */
+export function working(state: string | undefined, hvacAction: unknown): boolean {
+  if (typeof hvacAction === 'string') return hvacAction !== 'off' && hvacAction !== 'idle';
+  return state !== undefined && !['off', 'unavailable', 'unknown'].includes(state);
+}
+
 /** 3725 → "1:02:05", 125 → "2:05". */
 export function formatRemaining(seconds: number): string {
   const pad = (value: number) => String(value).padStart(2, '0');

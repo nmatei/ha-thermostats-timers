@@ -8,7 +8,7 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
       </ha-card>
     `}_renderDevice(t){const e=this.hass,i=this._t,s=e.states[t];if(!s||!("climate_entity"in s.attributes))return L`<div class="device">
         <div class="message">${ht(i.not_found,{entity:t})}</div>
-      </div>`;const n=s.attributes,r=n.climate_entity,o=e.states[r],a=this._name(t),l=function(t,e){if(!t)return 0;const i=Date.parse(t);return Number.isFinite(i)?Math.max(0,Math.ceil((i-e)/1e3)):0}(n.timer_ends_at,this._now),c=this._busy===t,h=this._open===t,d=n.calendar_ends_at?ht(i.event_until,{time:this._formatTime(n.calendar_ends_at)}):"",u=mt(n.calendar_starts_at,this._now);return L`<div class="device ${"idle"===s.state?"":"active"}">
+      </div>`;const n=s.attributes,r=n.climate_entity,o=e.states[r],a=this._name(t),l=function(t,e){if(!t)return 0;const i=Date.parse(t);return Number.isFinite(i)?Math.max(0,Math.ceil((i-e)/1e3)):0}(n.timer_ends_at,this._now),c=this._busy===t,h=this._open===t,d=n.calendar_ends_at?ht(i.event_until,{time:this._formatTime(n.calendar_ends_at)}):"",u=mt(n.calendar_starts_at,this._now),p=(m=o?.state,_=o?.attributes.hvac_action,"string"==typeof _?"off"!==_&&"idle"!==_:void 0!==m&&!["off","unavailable","unknown"].includes(m));var m,_;return L`<div class="device ${p?"active":""}">
       <button class="who" @click=${()=>this._moreInfo(r)}>
         ${n.device_icon?L`<ha-icon .icon=${n.device_icon}></ha-icon>`:o?L`<ha-state-icon .hass=${e} .stateObj=${o}></ha-state-icon>`:L`<ha-icon icon="mdi:thermostat"></ha-icon>`}
         <span class="names">

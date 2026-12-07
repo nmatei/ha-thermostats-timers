@@ -9,6 +9,7 @@ import {
   remainingSeconds,
   started,
   turn,
+  working,
   twice,
 } from './timers';
 
@@ -233,7 +234,11 @@ class ThermostatsTimersCard extends LitElement {
       : '';
     const live = started(attributes.calendar_starts_at, this._now);
 
-    return html`<div class="device ${sensor.state === 'idle' ? '' : 'active'}">
+    // The icon shows what the climate entity does, not why: a timer whose
+    // temperature is reached is not coloured, a thermostat's own schedule is.
+    const running = working(climate?.state, climate?.attributes.hvac_action);
+
+    return html`<div class="device ${running ? 'active' : ''}">
       <button class="who" @click=${() => this._moreInfo(climateId)}>
         ${attributes.device_icon
           ? html`<ha-icon .icon=${attributes.device_icon}></ha-icon>`

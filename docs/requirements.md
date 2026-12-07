@@ -69,3 +69,8 @@ Vreau să vezi exemplele de automatizări care le-am pus în `docs/yamls` pentru
 - Ora de sfârșit („until 14:00”) e scrisă cu albastru, ca timer-ul; sub ea stau icon-ul de calendar și numele evenimentului.
 - Când rulează și un timer, timpul rămas ia locul orei de sfârșit; icon-ul de calendar și numele evenimentului rămân sub el.
 - Cât evenimentul e doar planificat (termostatul a pornit înainte, dar evenimentul nu a început), ora rămâne albastră. Din momentul în care evenimentul a început, se schimbă în verdele folosit de `calendar-card-pro` pentru evenimentul activ acum.
+
+### Icon activ când termostatul e pornit din alt motiv (2026-12-07)
+
+- Icon-ul dispozitivului are culoarea activă când termostatul chiar e pornit, indiferent de motiv: timer, eveniment, programul propriu sau temperatura scăzută sub minim.
+- Culoarea icon-ului ține doar de starea reală a termostatului, nu de timer sau calendar.

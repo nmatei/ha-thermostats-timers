@@ -10,6 +10,7 @@ import {
   remainingSeconds,
   started,
   turn,
+  working,
   twice,
 } from '../src/timers.ts';
 
@@ -73,4 +74,19 @@ test('remaining time shows hours only when there are any', () => {
   assert.equal(formatRemaining(3725), '1:02:05');
   assert.equal(formatRemaining(125), '2:05');
   assert.equal(formatRemaining(0), '0:00');
+});
+
+test('a climate entity works when its action says so', () => {
+  assert.equal(working('auto', 'heating'), true);
+  assert.equal(working('cool', 'cooling'), true);
+  assert.equal(working('auto', 'idle'), false);
+  assert.equal(working('heat', 'off'), false);
+});
+
+test('without an action, a climate entity works unless it is off or unreachable', () => {
+  assert.equal(working('cool', undefined), true);
+  assert.equal(working('off', undefined), false);
+  assert.equal(working('unavailable', undefined), false);
+  assert.equal(working('unknown', null), false);
+  assert.equal(working(undefined, undefined), false);
 });
