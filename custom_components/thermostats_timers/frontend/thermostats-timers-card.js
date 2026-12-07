@@ -8,7 +8,7 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
       </ha-card>
     `}_renderDevice(t){const e=this.hass,i=this._t,s=e.states[t];if(!s||!("climate_entity"in s.attributes))return L`<div class="device">
         <div class="message">${ht(i.not_found,{entity:t})}</div>
-      </div>`;const n=s.attributes,r=n.climate_entity,o=e.states[r],a=this._name(t),l=function(t,e){if(!t)return 0;const i=Date.parse(t);return Number.isFinite(i)?Math.max(0,Math.ceil((i-e)/1e3)):0}(n.timer_ends_at,this._now),c=this._busy===t,h=this._open===t;return L`<div class="device ${"idle"===s.state?"":"active"}">
+      </div>`;const n=s.attributes,r=n.climate_entity,o=e.states[r],a=this._name(t),l=function(t,e){if(!t)return 0;const i=Date.parse(t);return Number.isFinite(i)?Math.max(0,Math.ceil((i-e)/1e3)):0}(n.timer_ends_at,this._now),c=this._busy===t,h=this._open===t,d=n.calendar_ends_at?ht(i.event_until,{time:this._formatTime(n.calendar_ends_at)}):"";return L`<div class="device ${"idle"===s.state?"":"active"}">
       <button class="who" @click=${()=>this._moreInfo(r)}>
         ${n.device_icon?L`<ha-icon .icon=${n.device_icon}></ha-icon>`:o?L`<ha-state-icon .hass=${e} .stateObj=${o}></ha-state-icon>`:L`<ha-icon icon="mdi:thermostat"></ha-icon>`}
         <span class="names">
@@ -22,9 +22,17 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
             ></ha-icon>`:q}
       </button>
       <div class="side">
-        ${l>0?L`<ha-icon class="clock" icon="mdi:timer-outline"></ha-icon>
-              <span class="left" title=${i.remaining}>${function(t){const e=t=>String(t).padStart(2,"0"),i=Math.floor(t/3600),s=Math.floor(t%3600/60),n=t%60;return i?`${i}:${e(s)}:${e(n)}`:`${s}:${e(n)}`}(l)}</span>
-              <button
+        ${l>0||d?L`<div class="when">
+              <div class="now">
+                ${l>0?L`<ha-icon class="clock" icon="mdi:timer-outline"></ha-icon>
+                      <span class="left" title=${i.remaining}>${function(t){const e=t=>String(t).padStart(2,"0"),i=Math.floor(t/3600),s=Math.floor(t%3600/60),n=t%60;return i?`${i}:${e(s)}:${e(n)}`:`${s}:${e(n)}`}(l)}</span>`:L`<span class="left">${d}</span>`}
+              </div>
+              ${d?L`<div class="event" title=${d}>
+                    <ha-icon icon="mdi:calendar-clock"></ha-icon>
+                    ${n.event_summary?L`<span>${n.event_summary}</span>`:q}
+                  </div>`:q}
+            </div>`:q}
+        ${l>0?L`<button
                 class="round stop"
                 title=${i.stop}
                 aria-label=${i.stop}
@@ -63,13 +71,6 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
               ${i.stop_yes}
             </button>
             <button class="btn no" @click=${()=>this._confirm=null}>${i.stop_no}</button>
-          </div>`:q}
-      ${n.calendar_ends_at?L`<div class="event">
-            <ha-icon icon="mdi:calendar-clock"></ha-icon>
-            <span>
-              ${ht(i.event_until,{time:this._formatTime(n.calendar_ends_at)})}
-              ${n.event_summary?L` · ${n.event_summary}`:q}
-            </span>
           </div>`:q}
     </div>`}_summary(t){if(!t)return"";const e=this.hass?.config?.unit_system?.temperature??"°C",i=t=>"number"==typeof t?`${Math.round(10*t)/10} ${e}`:"",s=i(t.attributes.current_temperature),n=i(t.attributes.temperature);return[s&&n?`${s} → ${n}`:s||n,this.hass?.formatEntityState?.(t)??t.state].filter(Boolean).join(" · ")}_formatTime(t){const e=new Date(t);if(Number.isNaN(e.getTime()))return t;const i=this.hass?.locale?.language??this.hass?.language;return e.toLocaleTimeString(i,{hour:"2-digit",minute:"2-digit"})}}ft.properties={hass:{attribute:!1},_config:{state:!0},_now:{state:!0},_confirm:{state:!0},_open:{state:!0},_busy:{state:!0},_error:{state:!0}},ft.styles=((t,...e)=>{const s=1===t.length?t[0]:e.reduce((e,i,s)=>e+(t=>{if(!0===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+t[s+1],t[0]);return new n(s,t,i)})`
     :host {
@@ -202,11 +203,22 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
       cursor: default;
     }
 
-    /* Right of the name: time left, stop, and the button that shows the
-       durations. */
+    /* Right of the name: time left or the event's end with the event under
+       it, stop, and the button that shows the durations. */
     .side {
       flex: none;
       margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .when {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .now {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -302,16 +314,17 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
     }
 
     .event {
-      flex: 1 1 100%;
+      margin-right: 2px;
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.9em;
+      gap: 4px;
+      font-size: 0.8em;
       color: var(--secondary-text-color);
-      --mdc-icon-size: 18px;
+      --mdc-icon-size: 14px;
     }
+    /* A long event name must not push the device's name out. */
     .event span {
-      min-width: 0;
+      max-width: 9em;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

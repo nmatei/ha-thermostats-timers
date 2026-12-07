@@ -219,6 +219,9 @@ class ThermostatsTimersCard extends LitElement {
     const left = remainingSeconds(attributes.timer_ends_at, this._now);
     const busy = this._busy === id;
     const open = this._open === id;
+    const until = attributes.calendar_ends_at
+      ? fill(t.event_until, { time: this._formatTime(attributes.calendar_ends_at) })
+      : '';
 
     return html`<div class="device ${sensor.state === 'idle' ? '' : 'active'}">
       <button class="who" @click=${() => this._moreInfo(climateId)}>
@@ -240,10 +243,26 @@ class ThermostatsTimersCard extends LitElement {
           : nothing}
       </button>
       <div class="side">
+        ${left > 0 || until
+          ? html`<div class="when">
+              <div class="now">
+                ${left > 0
+                  ? html`<ha-icon class="clock" icon="mdi:timer-outline"></ha-icon>
+                      <span class="left" title=${t.remaining}>${formatRemaining(left)}</span>`
+                  : html`<span class="left">${until}</span>`}
+              </div>
+              ${until
+                ? html`<div class="event" title=${until}>
+                    <ha-icon icon="mdi:calendar-clock"></ha-icon>
+                    ${attributes.event_summary
+                      ? html`<span>${attributes.event_summary}</span>`
+                      : nothing}
+                  </div>`
+                : nothing}
+            </div>`
+          : nothing}
         ${left > 0
-          ? html`<ha-icon class="clock" icon="mdi:timer-outline"></ha-icon>
-              <span class="left" title=${t.remaining}>${formatRemaining(left)}</span>
-              <button
+          ? html`<button
                 class="round stop"
                 title=${t.stop}
                 aria-label=${t.stop}
@@ -292,15 +311,6 @@ class ThermostatsTimersCard extends LitElement {
               ${t.stop_yes}
             </button>
             <button class="btn no" @click=${() => (this._confirm = null)}>${t.stop_no}</button>
-          </div>`
-        : nothing}
-      ${attributes.calendar_ends_at
-        ? html`<div class="event">
-            <ha-icon icon="mdi:calendar-clock"></ha-icon>
-            <span>
-              ${fill(t.event_until, { time: this._formatTime(attributes.calendar_ends_at) })}
-              ${attributes.event_summary ? html` · ${attributes.event_summary}` : nothing}
-            </span>
           </div>`
         : nothing}
     </div>`;
@@ -457,11 +467,22 @@ class ThermostatsTimersCard extends LitElement {
       cursor: default;
     }
 
-    /* Right of the name: time left, stop, and the button that shows the
-       durations. */
+    /* Right of the name: time left or the event's end with the event under
+       it, stop, and the button that shows the durations. */
     .side {
       flex: none;
       margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .when {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .now {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -557,16 +578,17 @@ class ThermostatsTimersCard extends LitElement {
     }
 
     .event {
-      flex: 1 1 100%;
+      margin-right: 2px;
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.9em;
+      gap: 4px;
+      font-size: 0.8em;
       color: var(--secondary-text-color);
-      --mdc-icon-size: 18px;
+      --mdc-icon-size: 14px;
     }
+    /* A long event name must not push the device's name out. */
     .event span {
-      min-width: 0;
+      max-width: 9em;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

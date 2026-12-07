@@ -62,3 +62,9 @@ Vreau să vezi exemplele de automatizări care le-am pus în `docs/yamls` pentru
 - La adăugarea unui dispozitiv pot copia setările unui dispozitiv existent, apoi schimb termostatul și ce mai diferă.
 - Pot alege un icon pentru fiecare dispozitiv (ex. `mdi:bee`), care apare pe card în locul celui implicit. Icon-ul se vede și se poate schimba și pe pagina dispozitivului.
 - În configurarea cardului pot reordona dispozitivele cu drag & drop.
+
+### Evenimentul în dreapta, ca timer-ul (2026-12-07)
+
+- Evenimentul din calendar se afișează în partea dreaptă a dispozitivului, ca timer-ul, nu pe un rând separat dedesubt.
+- Ora de sfârșit („until 14:00”) e scrisă cu albastru, ca timer-ul; sub ea stau icon-ul de calendar și numele evenimentului.
+- Când rulează și un timer, timpul rămas ia locul orei de sfârșit; icon-ul de calendar și numele evenimentului rămân sub el.
