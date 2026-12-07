@@ -26,14 +26,13 @@ A device turns on its **lead time** before the event starts and returns when the
 
 ## Installation
 
-### HACS
+Requires Home Assistant 2026.11 or newer.
 
-1. In HACS open the menu → **Custom repositories**, add `https://github.com/nmatei/ha-thermostats-timers` as an **Integration**.
-2. Install **Thermostats Timers** and restart Home Assistant.
+1. Open **Settings → Marketplace**.
+2. Under **Add from link**, enter `https://github.com/nmatei/ha-thermostats-timers` (or `nmatei/ha-thermostats-timers`). Connect your GitHub account if the dialog asks for it.
+3. Install **Thermostats Timers** and restart Home Assistant.
 
-### Manual
-
-Copy `custom_components/thermostats_timers` into the `custom_components` folder of your configuration and restart Home Assistant.
+To install manually instead, copy the `custom_components/thermostats_timers` folder into the `custom_components` folder of your Home Assistant configuration and restart.
 
 ## Setup
 

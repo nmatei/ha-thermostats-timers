@@ -1,6 +1,6 @@
 # Thermostats Timers
 
-A Home Assistant custom integration, with its own dashboard card, that holds thermostats and air conditioners at a comfort temperature while a timer runs or a calendar event is near, then returns them. Personal project of one Home Assistant user, installed on their own instance from this repo through HACS. It replaces about 40 hand-written automations (examples in `docs/yamls/`).
+A Home Assistant custom integration, with its own dashboard card, that holds thermostats and air conditioners at a comfort temperature while a timer runs or a calendar event is near, then returns them. Personal project of one Home Assistant user, installed on their own instance from this repo through the Home Assistant Marketplace. It replaces about 40 hand-written automations (examples in `docs/yamls/`).
 
 ## Stack
 - Integration: Python, Home Assistant custom component (`custom_components/thermostats_timers/`). CI runs Python 3.13; minimum Home Assistant is 2026.11 (`hacs.json`).
