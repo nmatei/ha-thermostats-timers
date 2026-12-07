@@ -7,6 +7,7 @@ import {
   formatRemaining,
   parseDurations,
   remainingSeconds,
+  started,
   turn,
   twice,
 } from './timers';
@@ -59,7 +60,8 @@ class ThermostatsTimersCard extends LitElement {
 
   hass?: Hass;
   private _config: CardConfig = {};
-  /** Clock the countdowns are drawn from; ticks while a timer runs. */
+  /** Clock the countdowns are drawn from; ticks while a timer runs or an
+      event is yet to start. */
   private _now = Date.now();
   /** Sensor whose "stop the timer?" question is open. */
   private _confirm: string | null = null;
@@ -94,8 +96,15 @@ class ThermostatsTimersCard extends LitElement {
   }
 
   protected updated(): void {
-    // The countdown needs a clock only while something counts down.
-    const running = this._entities.some((id) => this.hass?.states[id]?.attributes.timer_ends_at);
+    // A clock is needed only while something counts down, or to see an
+    // event start: its sensor does not change at that moment.
+    const running = this._entities.some((id) => {
+      const attributes = this.hass?.states[id]?.attributes;
+      return (
+        attributes?.timer_ends_at ||
+        (attributes?.calendar_starts_at && !started(attributes.calendar_starts_at, this._now))
+      );
+    });
     if (running && this.isConnected) {
       this._tick ??= window.setInterval(() => (this._now = Date.now()), 1000);
     } else {
@@ -222,6 +231,7 @@ class ThermostatsTimersCard extends LitElement {
     const until = attributes.calendar_ends_at
       ? fill(t.event_until, { time: this._formatTime(attributes.calendar_ends_at) })
       : '';
+    const live = started(attributes.calendar_starts_at, this._now);
 
     return html`<div class="device ${sensor.state === 'idle' ? '' : 'active'}">
       <button class="who" @click=${() => this._moreInfo(climateId)}>
@@ -244,12 +254,12 @@ class ThermostatsTimersCard extends LitElement {
       </button>
       <div class="side">
         ${left > 0 || until
-          ? html`<div class="when">
+          ? html`<div class="when ${live ? 'live' : ''}">
               <div class="now">
                 ${left > 0
                   ? html`<ha-icon class="clock" icon="mdi:timer-outline"></ha-icon>
                       <span class="left" title=${t.remaining}>${formatRemaining(left)}</span>`
-                  : html`<span class="left">${until}</span>`}
+                  : html`<span class="left until">${until}</span>`}
               </div>
               ${until
                 ? html`<div class="event" title=${until}>
@@ -585,6 +595,12 @@ class ThermostatsTimersCard extends LitElement {
       font-size: 0.8em;
       color: var(--secondary-text-color);
       --mdc-icon-size: 14px;
+    }
+    /* Blue while the device warms up for the event, green once the event
+       has started. */
+    .live .until,
+    .live .event ha-icon {
+      color: var(--thermostats-timers-live-color, oklab(0.848 -0.145 0.044));
     }
     /* A long event name must not push the device's name out. */
     .event span {

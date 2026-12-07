@@ -8,6 +8,7 @@ import {
   formatRemaining,
   parseDurations,
   remainingSeconds,
+  started,
   turn,
   twice,
 } from '../src/timers.ts';
@@ -56,6 +57,16 @@ test('remaining time counts down to zero and never below', () => {
   assert.equal(remainingSeconds('2026-12-06T11:00:00Z', now), 0);
   assert.equal(remainingSeconds(null, now), 0);
   assert.equal(remainingSeconds('nonsense', now), 0);
+});
+
+test('an event has started from its start time on, never without one', () => {
+  const now = Date.parse('2026-12-07T13:00:00Z');
+  assert.equal(started('2026-12-07T13:00:01Z', now), false);
+  assert.equal(started('2026-12-07T13:00:00Z', now), true);
+  assert.equal(started('2026-12-07T12:00:00Z', now), true);
+  assert.equal(started(null, now), false);
+  assert.equal(started(undefined, now), false);
+  assert.equal(started('soon', now), false);
 });
 
 test('remaining time shows hours only when there are any', () => {

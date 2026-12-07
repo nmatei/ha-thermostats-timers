@@ -74,6 +74,7 @@ class TimerSensor(DeviceEntity, SensorEntity):
             if device.timer_ends_at
             else None,
             "timer_minutes": device.timer_minutes,
+            "calendar_starts_at": event.start.isoformat() if event else None,
             "calendar_ends_at": event.end.isoformat() if event else None,
             "event_summary": event.summary if event else None,
             "last_error": device.last_error,

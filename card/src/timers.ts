@@ -50,6 +50,13 @@ export function remainingSeconds(endsAt: string | null | undefined, now: number)
   return Number.isFinite(end) ? Math.max(0, Math.ceil((end - now) / 1000)) : 0;
 }
 
+/** Whether `startsAt` (ISO time) is reached; false when not set. */
+export function started(startsAt: string | null | undefined, now: number): boolean {
+  if (!startsAt) return false;
+  const start = Date.parse(startsAt);
+  return Number.isFinite(start) && start <= now;
+}
+
 /** 3725 → "1:02:05", 125 → "2:05". */
 export function formatRemaining(seconds: number): string {
   const pad = (value: number) => String(value).padStart(2, '0');

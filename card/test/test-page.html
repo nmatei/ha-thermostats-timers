@@ -93,7 +93,8 @@
 
       // URL parameters: ?theme=light, ?lang=ro, ?width=330, ?title=…,
       // ?durations=30,60,120, ?timer=N (device N has a timer; repeatable),
-      // ?event=N (device N is on for a calendar event), ?error=N,
+      // ?event=N (device N is on for a calendar event that has not started),
+      // ?started=N (the event of device N has started), ?error=N,
       // ?icon=N (device N has its own icon),
       // ?empty (no devices), ?click=<css selector> (repeatable).
       const params = new URLSearchParams(location.search);
@@ -119,6 +120,7 @@
         };
       });
       const events = new Set(params.getAll('event').map((index) => DEVICES[Number(index)].key));
+      const startedEvents = new Set(params.getAll('started').map((index) => DEVICES[Number(index)].key));
       const errors = new Set(params.getAll('error').map((index) => DEVICES[Number(index)].key));
       const icons = new Set(params.getAll('icon').map((index) => DEVICES[Number(index)].key));
 
@@ -137,7 +139,7 @@
         const devices = {};
         for (const device of DEVICES) {
           const timer = timers[device.key];
-          const event = events.has(device.key);
+          const event = events.has(device.key) || startedEvents.has(device.key);
           const sensor = `sensor.${device.key}_timer`;
           states[`climate.${device.key}`] = {
             state: device.state,
@@ -158,6 +160,9 @@
               temperature: 21,
               timer_ends_at: timer?.ends_at ?? null,
               timer_minutes: timer?.minutes ?? null,
+              calendar_starts_at: event
+                ? new Date(Date.now() + (startedEvents.has(device.key) ? -25 : 20) * 60e3).toISOString()
+                : null,
               calendar_ends_at: event ? new Date(Date.now() + 95 * 60e3).toISOString() : null,
               event_summary: event ? 'Repetiții cor' : null,
               last_error: errors.has(device.key) ? 'unavailable' : null,

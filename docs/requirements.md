@@ -68,3 +68,4 @@ Vreau să vezi exemplele de automatizări care le-am pus în `docs/yamls` pentru
 - Evenimentul din calendar se afișează în partea dreaptă a dispozitivului, ca timer-ul, nu pe un rând separat dedesubt.
 - Ora de sfârșit („until 14:00”) e scrisă cu albastru, ca timer-ul; sub ea stau icon-ul de calendar și numele evenimentului.
 - Când rulează și un timer, timpul rămas ia locul orei de sfârșit; icon-ul de calendar și numele evenimentului rămân sub el.
+- Cât evenimentul e doar planificat (termostatul a pornit înainte, dar evenimentul nu a început), ora rămâne albastră. Din momentul în care evenimentul a început, se schimbă în verdele folosit de `calendar-card-pro` pentru evenimentul activ acum.

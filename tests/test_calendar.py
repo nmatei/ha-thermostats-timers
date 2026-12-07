@@ -48,6 +48,7 @@ async def test_device_starts_its_lead_time_before_the_event_and_returns_at_its_e
     state = hass.states.get(SALUS_TIMER)
     assert state.state == "calendar"
     assert state.attributes["event_summary"] == "Grupa"
+    assert dt_util.parse_datetime(state.attributes["calendar_starts_at"]) == hours(3)
     assert dt_util.parse_datetime(state.attributes["calendar_ends_at"]) == hours(5)
 
     climates.clear()
