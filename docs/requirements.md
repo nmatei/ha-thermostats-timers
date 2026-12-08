@@ -79,3 +79,7 @@ Vreau să vezi exemplele de automatizări care le-am pus în `docs/yamls` pentru
 
 - Intervalul la care un dispozitiv activ este verificat și readus la setările de confort se alege în configurarea fiecărui dispozitiv, în minute.
 - Implicit 15 minute; minimum 1 minut.
+
+### Temperatura curentă evidențiată (2026-12-08)
+
+- În lista de pe card, temperatura curentă a fiecărui dispozitiv e scrisă cu bold, ca să văd rapid câte grade sunt acum în fiecare cameră.

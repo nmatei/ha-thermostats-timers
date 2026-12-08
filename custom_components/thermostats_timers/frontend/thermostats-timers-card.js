@@ -72,7 +72,7 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
             </button>
             <button class="btn no" @click=${()=>this._confirm=null}>${i.stop_no}</button>
           </div>`:q}
-    </div>`}_summary(t){if(!t)return"";const e=this.hass?.config?.unit_system?.temperature??"°C",i=t=>"number"==typeof t?`${Math.round(10*t)/10} ${e}`:"",s=i(t.attributes.current_temperature),n=i(t.attributes.temperature);return[s&&n?`${s} → ${n}`:s||n,this.hass?.formatEntityState?.(t)??t.state].filter(Boolean).join(" · ")}_formatTime(t){const e=new Date(t);if(Number.isNaN(e.getTime()))return t;const i=this.hass?.locale?.language??this.hass?.language;return e.toLocaleTimeString(i,{hour:"2-digit",minute:"2-digit"})}}$t.properties={hass:{attribute:!1},_config:{state:!0},_now:{state:!0},_confirm:{state:!0},_open:{state:!0},_busy:{state:!0},_error:{state:!0}},$t.styles=((t,...e)=>{const s=1===t.length?t[0]:e.reduce((e,i,s)=>e+(t=>{if(!0===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+t[s+1],t[0]);return new n(s,t,i)})`
+    </div>`}_summary(t){if(!t)return q;const e=this.hass?.config?.unit_system?.temperature??"°C",i=t=>"number"==typeof t?`${Math.round(10*t)/10} ${e}`:"",s=i(t.attributes.current_temperature),n=i(t.attributes.temperature),r=this.hass?.formatEntityState?.(t)??t.state,o=[n&&(s?`→ ${n}`:n),r&&`· ${r}`].filter(Boolean).join(" ");return s?L`<span class="current">${s}</span>${o?` ${o}`:""}`:o.replace(/^· /,"")}_formatTime(t){const e=new Date(t);if(Number.isNaN(e.getTime()))return t;const i=this.hass?.locale?.language??this.hass?.language;return e.toLocaleTimeString(i,{hour:"2-digit",minute:"2-digit"})}}$t.properties={hass:{attribute:!1},_config:{state:!0},_now:{state:!0},_confirm:{state:!0},_open:{state:!0},_busy:{state:!0},_error:{state:!0}},$t.styles=((t,...e)=>{const s=1===t.length?t[0]:e.reduce((e,i,s)=>e+(t=>{if(!0===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+t[s+1],t[0]);return new n(s,t,i)})`
     :host {
       display: block;
     }
@@ -135,6 +135,10 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
     .sub {
       font-size: 0.85em;
       color: var(--secondary-text-color);
+    }
+    .sub .current {
+      font-weight: 600;
+      color: var(--primary-text-color);
     }
     .warn {
       flex: none;

@@ -331,17 +331,20 @@ class ThermostatsTimersCard extends LitElement {
     </div>`;
   }
 
-  /** "20.5 °C → 21 °C · Heating": measured, set point, what it is doing. */
-  private _summary(climate: HassEntity | undefined): string {
-    if (!climate) return '';
+  /** "20.5 °C → 21 °C · Heating": measured (bold), set point, what it is doing. */
+  private _summary(climate: HassEntity | undefined) {
+    if (!climate) return nothing;
     const unit = this.hass?.config?.unit_system?.temperature ?? '°C';
     const degrees = (value: unknown) =>
       typeof value === 'number' ? `${Math.round(value * 10) / 10} ${unit}` : '';
     const current = degrees(climate.attributes.current_temperature);
     const target = degrees(climate.attributes.temperature);
-    const temperatures = current && target ? `${current} → ${target}` : current || target;
     const state = this.hass?.formatEntityState?.(climate) ?? climate.state;
-    return [temperatures, state].filter(Boolean).join(' · ');
+    const rest = [target && (current ? `→ ${target}` : target), state && `· ${state}`]
+      .filter(Boolean)
+      .join(' ');
+    if (!current) return rest.replace(/^· /, '');
+    return html`<span class="current">${current}</span>${rest ? ` ${rest}` : ''}`;
   }
 
   private _formatTime(iso: string): string {
@@ -414,6 +417,10 @@ class ThermostatsTimersCard extends LitElement {
     .sub {
       font-size: 0.85em;
       color: var(--secondary-text-color);
+    }
+    .sub .current {
+      font-weight: 600;
+      color: var(--primary-text-color);
     }
     .warn {
       flex: none;
