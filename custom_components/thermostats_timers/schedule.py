@@ -95,10 +95,11 @@ def format_months(months: Iterable[int] | None) -> str:
 def current_event(
     events: Iterable[Event], keywords: Iterable[str], lead: timedelta, now: datetime
 ) -> Event | None:
-    """The matching event the device should be warm for now.
+    """The matching event to show for the device now, if it should be warm.
 
-    A device starts `lead` before the event and stops when it ends. With
-    several at once, the one ending last decides when the device stops.
+    A device starts `lead` before an event and stays on while any event
+    counts. An event in progress is shown before one yet to start; of several
+    alike, the one ending last.
     """
     keywords = tuple(keywords)
     running = [
@@ -106,7 +107,9 @@ def current_event(
         for event in events
         if event.start - lead <= now < event.end and matches(event, keywords)
     ]
-    return max(running, key=lambda event: event.end, default=None)
+    return max(
+        running, key=lambda event: (event.start <= now, event.end), default=None
+    )
 
 
 def next_change(

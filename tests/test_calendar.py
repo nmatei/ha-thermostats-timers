@@ -59,6 +59,33 @@ async def test_device_starts_its_lead_time_before_the_event_and_returns_at_its_e
     assert hass.states.get(SALUS_TIMER).state == "idle"
 
 
+async def test_device_stays_on_between_two_events_and_shows_the_one_in_progress(
+    hass: HomeAssistant, climates: Climates, freezer
+):
+    # 12:00 - 13:00, then 13:30 - 15:00, which is already in its lead time.
+    climates.add_event(hours(0), hours(1), summary="Prima", location="Albinuțe")
+    climates.add_event(hours(1.5), hours(3), summary="A doua", location="Albinuțe")
+    await setup_entry(hass, [SALUS_DEVICE])
+    assert climates.for_entity(SALUS) == COMFORT_SALUS
+    state = hass.states.get(SALUS_TIMER)
+    assert state.attributes["event_summary"] == "Prima"
+    assert dt_util.parse_datetime(state.attributes["calendar_starts_at"]) == hours(0)
+    assert dt_util.parse_datetime(state.attributes["calendar_ends_at"]) == hours(1)
+
+    climates.clear()
+    await advance(hass, freezer, hours=1, seconds=1)
+    assert climates.log == []
+    state = hass.states.get(SALUS_TIMER)
+    assert state.state == "calendar"
+    assert state.attributes["event_summary"] == "A doua"
+    assert dt_util.parse_datetime(state.attributes["calendar_starts_at"]) == hours(1.5)
+    assert dt_util.parse_datetime(state.attributes["calendar_ends_at"]) == hours(3)
+
+    await advance(hass, freezer, hours=2)
+    assert climates.for_entity(SALUS) == BACK_SALUS
+    assert hass.states.get(SALUS_TIMER).state == "idle"
+
+
 async def test_each_device_follows_only_events_with_its_keywords(
     hass: HomeAssistant, climates: Climates
 ):

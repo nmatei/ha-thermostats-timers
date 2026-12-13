@@ -60,8 +60,15 @@ def test_event_counts_from_the_lead_time_before_it_until_it_ends():
 
 
 def test_of_overlapping_events_the_one_ending_last_decides():
-    events = [event(12, 13, summary="albinute"), event(12.5, 15, summary="albinute")]
+    events = [event(11, 13, summary="albinute"), event(11.5, 15, summary="albinute")]
     assert current_event(events, ("albinute",), TWO_HOURS, NOON) is events[1]
+
+
+def test_event_in_progress_is_shown_before_the_one_that_follows():
+    events = [event(10, 12.5, summary="albinute"), event(13, 15, summary="albinute")]
+    at = lambda hour: NOON.replace(hour=0) + timedelta(hours=hour)
+    assert current_event(events, ("albinute",), TWO_HOURS, at(12)) is events[0]
+    assert current_event(events, ("albinute",), TWO_HOURS, at(12.5)) is events[1]
 
 
 def test_next_change_is_the_nearest_start_or_end_of_a_matching_event():

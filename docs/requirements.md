@@ -83,3 +83,9 @@ Vreau să vezi exemplele de automatizări care le-am pus în `docs/yamls` pentru
 ### Temperatura curentă evidențiată (2026-12-08)
 
 - În lista de pe card, temperatura curentă a fiecărui dispozitiv e scrisă cu bold, ca să văd rapid câte grade sunt acum în fiecare cameră.
+
+### Două evenimente la rând pe același dispozitiv (2026-12-13)
+
+- Când un eveniment e în progres și următorul e deja în intervalul de pornire dinainte, cardul arată evenimentul în progres: numele lui, cu verde, și ora lui de sfârșit.
+- Când evenimentul în progres se termină, cardul trece la următorul: albastru până începe, cu ora lui de sfârșit.
+- Dispozitivul rămâne activ fără întrerupere între cele două evenimente.
