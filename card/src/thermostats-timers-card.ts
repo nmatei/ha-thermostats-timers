@@ -263,6 +263,11 @@ class ThermostatsTimersCard extends LitElement {
     // temperature is reached is not coloured, a thermostat's own schedule is.
     const running = working(climate?.state, climate?.attributes.hvac_action);
 
+    // Shown over "Save as comfort" when the comfort temperature is another.
+    const comfortHint =
+      typeof attributes.temperature === 'number' && attributes.temperature !== this._tuneValue
+        ? fill(t.comfort_now, { value: this._degrees(attributes.temperature) })
+        : '';
     const setPoint = Number(
       climate?.attributes.temperature ?? attributes.temperature_override ?? attributes.temperature,
     );
@@ -378,7 +383,13 @@ class ThermostatsTimersCard extends LitElement {
                   ${t.temperature_now}
                 </button>`
               : nothing}
-            <button class="btn" ?disabled=${busy} @click=${() => this._setTemperature(id, true)}>
+            <button
+              class="btn save"
+              data-comfort=${comfortHint}
+              aria-label=${comfortHint ? `${t.temperature_save} (${comfortHint})` : t.temperature_save}
+              ?disabled=${busy}
+              @click=${() => this._setTemperature(id, true)}
+            >
               ${t.temperature_save}
             </button>
           </div>`
@@ -675,10 +686,15 @@ class ThermostatsTimersCard extends LitElement {
       flex-wrap: wrap;
       align-items: center;
       justify-content: flex-end;
-      gap: 6px;
+      gap: 6px 4px;
+    }
+    .tune .round {
+      width: 28px;
+      height: 28px;
     }
     .tune .value {
-      min-width: 4.5em;
+      padding: 0 2px;
+      white-space: nowrap;
       text-align: center;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
@@ -688,10 +704,45 @@ class ThermostatsTimersCard extends LitElement {
       color: var(--primary-color, #03a9f4);
       border-color: currentColor;
     }
+    .tune .btn {
+      padding: 5px 10px;
+    }
+    .tune .value + .round {
+      margin-right: 4px;
+    }
+    .btn.save {
+      position: relative;
+    }
+    .btn.save[data-comfort]:not([data-comfort=''])::after {
+      content: attr(data-comfort);
+      position: absolute;
+      bottom: calc(100% + 4px);
+      right: 0;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: var(--secondary-background-color, #2a2a2a);
+      color: var(--primary-text-color);
+      font-size: 0.8em;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .btn.save:hover::after,
+    .btn.save:focus-visible::after {
+      opacity: 1;
+    }
     .btn.primary {
       border-color: var(--primary-color, #03a9f4);
       background: var(--primary-color, #03a9f4);
       color: var(--text-primary-color, #fff);
+    }
+    /* A filled button lightens under the mouse. */
+    .btn.primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary-color, #03a9f4) 80%, var(--primary-text-color, #fff));
+    }
+    .btn.danger:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--error-color, #db4437) 80%, var(--primary-text-color, #fff));
     }
     /* The question takes a line of its own, so nothing beside it moves. */
     .asking {
@@ -720,6 +771,9 @@ class ThermostatsTimersCard extends LitElement {
       font-size: 0.95em;
       color: var(--primary-text-color);
       cursor: pointer;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--secondary-background-color, #2a2a2a);
     }
     .btn.danger {
       border-color: var(--error-color, #db4437);

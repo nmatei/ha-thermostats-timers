@@ -18,6 +18,8 @@ interface Strings {
   temperature_up: string;
   temperature_now: string;
   temperature_save: string;
+  /** Over "Save as comfort": the comfort temperature it replaces. */
+  comfort_now: string;
   unavailable: string;
   not_found: string;
   no_devices: string;
@@ -45,6 +47,7 @@ const en: Strings = {
   temperature_up: 'Higher',
   temperature_now: 'Only now',
   temperature_save: 'Save as comfort',
+  comfort_now: 'Comfort now: {value}',
   unavailable: 'The device does not answer. It is set as soon as it does.',
   not_found: '{entity} is not a Thermostats Timers device.',
   no_devices:
@@ -74,6 +77,7 @@ const ro: Strings = {
   temperature_up: 'Mai mult',
   temperature_now: 'Doar acum',
   temperature_save: 'Salvează Comfort',
+  comfort_now: 'Comfort acum: {value}',
   unavailable: 'Dispozitivul nu răspunde. Este setat imediat ce răspunde.',
   not_found: '{entity} nu este un dispozitiv Thermostats Timers.',
   no_devices:
