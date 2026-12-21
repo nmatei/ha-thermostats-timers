@@ -263,11 +263,12 @@ class ThermostatsTimersCard extends LitElement {
     // temperature is reached is not coloured, a thermostat's own schedule is.
     const running = working(climate?.state, climate?.attributes.hvac_action);
 
-    // Shown over "Save as comfort" when the comfort temperature is another.
-    const comfortHint =
+    // The save button is only an icon: its hover says what it does, and the
+    // comfort temperature it replaces when that is another.
+    const saveHint =
       typeof attributes.temperature === 'number' && attributes.temperature !== this._tuneValue
-        ? fill(t.comfort_now, { value: this._degrees(attributes.temperature) })
-        : '';
+        ? `${t.temperature_save} · ${fill(t.comfort_now, { value: this._degrees(attributes.temperature) })}`
+        : t.temperature_save;
     const setPoint = Number(
       climate?.attributes.temperature ?? attributes.temperature_override ?? attributes.temperature,
     );
@@ -384,14 +385,24 @@ class ThermostatsTimersCard extends LitElement {
                 </button>`
               : nothing}
             <button
-              class="btn save"
-              data-comfort=${comfortHint}
-              aria-label=${comfortHint ? `${t.temperature_save} (${comfortHint})` : t.temperature_save}
+              class="round save"
+              data-hint=${saveHint}
+              aria-label=${saveHint}
               ?disabled=${busy}
               @click=${() => this._setTemperature(id, true)}
             >
-              ${t.temperature_save}
+              <ha-icon icon="mdi:content-save-outline"></ha-icon>
             </button>
+            ${sensor.state === 'idle'
+              ? html`<button
+                  class="round"
+                  title=${t.temperature_cancel}
+                  aria-label=${t.temperature_cancel}
+                  @click=${() => (this._tune = null)}
+                >
+                  <ha-icon icon="mdi:close"></ha-icon>
+                </button>`
+              : nothing}
           </div>`
         : nothing}
       ${left > 0 && this._confirm === id
@@ -710,11 +721,12 @@ class ThermostatsTimersCard extends LitElement {
     .tune .value + .round {
       margin-right: 4px;
     }
-    .btn.save {
+    .round.save {
       position: relative;
+      font: inherit;
     }
-    .btn.save[data-comfort]:not([data-comfort=''])::after {
-      content: attr(data-comfort);
+    .round.save::after {
+      content: attr(data-hint);
       position: absolute;
       bottom: calc(100% + 4px);
       right: 0;
@@ -725,11 +737,12 @@ class ThermostatsTimersCard extends LitElement {
       font-size: 0.8em;
       white-space: nowrap;
       pointer-events: none;
+      z-index: 1;
       opacity: 0;
       transition: opacity 0.15s;
     }
-    .btn.save:hover::after,
-    .btn.save:focus-visible::after {
+    .round.save:hover::after,
+    .round.save:focus-visible::after {
       opacity: 1;
     }
     .btn.primary {

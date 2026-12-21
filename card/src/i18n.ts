@@ -20,6 +20,8 @@ interface Strings {
   temperature_save: string;
   /** Over "Save as comfort": the comfort temperature it replaces. */
   comfort_now: string;
+  /** Closes the temperature row of an idle device, which has no "Only now". */
+  temperature_cancel: string;
   unavailable: string;
   not_found: string;
   no_devices: string;
@@ -42,12 +44,13 @@ const en: Strings = {
   stop_yes: 'Stop',
   stop_no: 'Keep',
   event_until: 'until {time}',
-  change_temperature: 'Change the temperature',
+  change_temperature: 'Change the target temperature',
   temperature_down: 'Lower',
   temperature_up: 'Higher',
   temperature_now: 'Only now',
-  temperature_save: 'Save as comfort',
+  temperature_save: 'Save as comfort temperature',
   comfort_now: 'Comfort now: {value}',
+  temperature_cancel: 'Cancel',
   unavailable: 'The device does not answer. It is set as soon as it does.',
   not_found: '{entity} is not a Thermostats Timers device.',
   no_devices:
@@ -72,12 +75,13 @@ const ro: Strings = {
   stop_yes: 'Oprește',
   stop_no: 'Păstrează',
   event_until: 'până la {time}',
-  change_temperature: 'Schimbă temperatura',
+  change_temperature: 'Schimbă temperatura țintă',
   temperature_down: 'Mai puțin',
   temperature_up: 'Mai mult',
   temperature_now: 'Doar acum',
-  temperature_save: 'Salvează Comfort',
+  temperature_save: 'Salvează ca temperatură Comfort',
   comfort_now: 'Comfort acum: {value}',
+  temperature_cancel: 'Renunță',
   unavailable: 'Dispozitivul nu răspunde. Este setat imediat ce răspunde.',
   not_found: '{entity} nu este un dispozitiv Thermostats Timers.',
   no_devices:
