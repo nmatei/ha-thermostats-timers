@@ -378,6 +378,7 @@ class ThermostatsTimersCard extends LitElement {
             ${sensor.state !== 'idle'
               ? html`<button
                   class="btn primary"
+                  title=${t.temperature_now_hint}
                   ?disabled=${busy}
                   @click=${() => this._setTemperature(id, false)}
                 >

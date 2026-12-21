@@ -17,6 +17,7 @@ interface Strings {
   temperature_down: string;
   temperature_up: string;
   temperature_now: string;
+  temperature_now_hint: string;
   temperature_save: string;
   /** Over "Save as comfort": the comfort temperature it replaces. */
   comfort_now: string;
@@ -48,6 +49,8 @@ const en: Strings = {
   temperature_down: 'Lower',
   temperature_up: 'Higher',
   temperature_now: 'Only now',
+  temperature_now_hint:
+    'Held while the timer runs or the current event is in progress, then back to the comfort temperature.',
   temperature_save: 'Save as comfort temperature',
   comfort_now: 'Comfort now: {value}',
   temperature_cancel: 'Cancel',
@@ -79,6 +82,8 @@ const ro: Strings = {
   temperature_down: 'Mai puțin',
   temperature_up: 'Mai mult',
   temperature_now: 'Doar acum',
+  temperature_now_hint:
+    'Ținută cât timp rulează timerul sau evenimentul curent e în desfășurare, apoi revine la temperatura Comfort.',
   temperature_save: 'Salvează ca temperatură Comfort',
   comfort_now: 'Comfort acum: {value}',
   temperature_cancel: 'Renunță',
