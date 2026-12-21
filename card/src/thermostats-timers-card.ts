@@ -703,7 +703,9 @@ class ThermostatsTimersCard extends LitElement {
       width: 28px;
       height: 28px;
     }
+    /* Wide enough for "21.5 °C", so − does not move between 21 and 21.5. */
     .tune .value {
+      min-width: 7ch;
       padding: 0 2px;
       white-space: nowrap;
       text-align: center;
