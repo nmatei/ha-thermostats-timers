@@ -8,6 +8,7 @@ import {
   parseDurations,
   remainingSeconds,
   started,
+  stepTemperature,
   turn,
   working,
   twice,
@@ -56,6 +57,8 @@ class ThermostatsTimersCard extends LitElement {
     _confirm: { state: true },
     _open: { state: true },
     _busy: { state: true },
+    _tune: { state: true },
+    _tuneValue: { state: true },
     _error: { state: true },
   };
 
@@ -68,6 +71,9 @@ class ThermostatsTimersCard extends LitElement {
   private _confirm: string | null = null;
   /** Sensor whose durations are shown, to start or change its timer. */
   private _open: string | null = null;
+  /** Sensor whose temperature row is open, and the temperature it shows. */
+  private _tune: string | null = null;
+  private _tuneValue = 21;
   /** Sensor with an action on its way. */
   private _busy: string | null = null;
   private _error = '';
@@ -85,6 +91,7 @@ class ThermostatsTimersCard extends LitElement {
     this._config = { ...config };
     this._confirm = null;
     this._open = null;
+    this._tune = null;
   }
 
   getCardSize(): number {
@@ -170,6 +177,24 @@ class ThermostatsTimersCard extends LitElement {
   private _toggle(id: string): void {
     this._open = this._open === id ? null : id;
     this._confirm = null;
+    this._tune = null;
+  }
+
+  /** Opens the temperature row at the set point the device has now. */
+  private _toggleTune(id: string, current: number): void {
+    this._open = null;
+    this._confirm = null;
+    if (this._tune === id) {
+      this._tune = null;
+      return;
+    }
+    this._tune = id;
+    this._tuneValue = stepTemperature(current, 0);
+  }
+
+  private _setTemperature(id: string, save: boolean): void {
+    this._tune = null;
+    void this._call(id, 'set_temperature', { temperature: this._tuneValue, save });
   }
 
   private _start(id: string, minutes: number): void {
@@ -238,16 +263,21 @@ class ThermostatsTimersCard extends LitElement {
     // temperature is reached is not coloured, a thermostat's own schedule is.
     const running = working(climate?.state, climate?.attributes.hvac_action);
 
+    const setPoint = Number(
+      climate?.attributes.temperature ?? attributes.temperature_override ?? attributes.temperature,
+    );
+
+    // A div, not a button: the set point inside it is a button of its own.
     return html`<div class="device ${running ? 'active' : ''}">
-      <button class="who" @click=${() => this._moreInfo(climateId)}>
+      <div class="who" @click=${() => this._moreInfo(climateId)}>
         ${attributes.device_icon
           ? html`<ha-icon .icon=${attributes.device_icon}></ha-icon>`
           : climate
             ? html`<ha-state-icon .hass=${hass} .stateObj=${climate}></ha-state-icon>`
             : html`<ha-icon icon="mdi:thermostat"></ha-icon>`}
         <span class="names">
-          <span class="name">${name}</span>
-          <span class="sub">${this._summary(climate)}</span>
+          <button class="name">${name}</button>
+          <span class="sub">${this._summary(climate, () => this._toggleTune(id, setPoint))}</span>
         </span>
         ${attributes.last_error
           ? html`<ha-icon
@@ -256,7 +286,7 @@ class ThermostatsTimersCard extends LitElement {
               title=${attributes.last_error === 'unavailable' ? t.unavailable : attributes.last_error}
             ></ha-icon>`
           : nothing}
-      </button>
+      </div>
       <div class="side">
         ${left > 0 || until
           ? html`<div class="when ${live ? 'live' : ''}">
@@ -285,6 +315,7 @@ class ThermostatsTimersCard extends LitElement {
                 @click=${() => {
                   this._confirm = id;
                   this._open = null;
+                  this._tune = null;
                 }}
               >
                 <ha-icon icon="mdi:close"></ha-icon>
@@ -319,6 +350,39 @@ class ThermostatsTimersCard extends LitElement {
           </button>`;
         })}
       </div>` : nothing}
+      ${this._tune === id
+        ? html`<div class="tune">
+            <button
+              class="round"
+              title=${t.temperature_down}
+              aria-label=${t.temperature_down}
+              @click=${() => (this._tuneValue = stepTemperature(this._tuneValue, -1))}
+            >
+              <ha-icon icon="mdi:minus"></ha-icon>
+            </button>
+            <span class="value" aria-live="polite">${this._degrees(this._tuneValue)}</span>
+            <button
+              class="round"
+              title=${t.temperature_up}
+              aria-label=${t.temperature_up}
+              @click=${() => (this._tuneValue = stepTemperature(this._tuneValue, 1))}
+            >
+              <ha-icon icon="mdi:plus"></ha-icon>
+            </button>
+            ${sensor.state !== 'idle'
+              ? html`<button
+                  class="btn primary"
+                  ?disabled=${busy}
+                  @click=${() => this._setTemperature(id, false)}
+                >
+                  ${t.temperature_now}
+                </button>`
+              : nothing}
+            <button class="btn" ?disabled=${busy} @click=${() => this._setTemperature(id, true)}>
+              ${t.temperature_save}
+            </button>
+          </div>`
+        : nothing}
       ${left > 0 && this._confirm === id
         ? html`<div class="asking">
             <span class="question">${t.stop_question}</span>
@@ -331,20 +395,32 @@ class ThermostatsTimersCard extends LitElement {
     </div>`;
   }
 
-  /** "20.5 °C → 21 °C · Heating": measured (bold), set point, what it is doing. */
-  private _summary(climate: HassEntity | undefined) {
-    if (!climate) return nothing;
+  private _degrees(value: unknown): string {
     const unit = this.hass?.config?.unit_system?.temperature ?? '°C';
-    const degrees = (value: unknown) =>
-      typeof value === 'number' ? `${Math.round(value * 10) / 10} ${unit}` : '';
-    const current = degrees(climate.attributes.current_temperature);
-    const target = degrees(climate.attributes.temperature);
+    return typeof value === 'number' ? `${Math.round(value * 10) / 10} ${unit}` : '';
+  }
+
+  /** "20.5 °C → 21 °C · Heating": measured (bold), set point (opens the
+      temperature row), what it is doing. */
+  private _summary(climate: HassEntity | undefined, tune: () => void) {
+    if (!climate) return nothing;
+    const current = this._degrees(climate.attributes.current_temperature);
+    const target = this._degrees(climate.attributes.temperature);
     const state = this.hass?.formatEntityState?.(climate) ?? climate.state;
-    const rest = [target && (current ? `→ ${target}` : target), state && `· ${state}`]
-      .filter(Boolean)
-      .join(' ');
-    if (!current) return rest.replace(/^· /, '');
-    return html`<span class="current">${current}</span>${rest ? ` ${rest}` : ''}`;
+    const t = this._t;
+    return html`${current ? html`<span class="current">${current}</span> ` : nothing}${target
+      ? html`${current ? '→ ' : ''}<button
+            class="target"
+            title=${t.change_temperature}
+            aria-label=${t.change_temperature}
+            @click=${(event: Event) => {
+              event.stopPropagation();
+              tune();
+            }}
+          >
+            ${target}
+          </button>`
+      : nothing}${state ? `${current || target ? ' · ' : ''}${state}` : ''}`;
   }
 
   private _formatTime(iso: string): string {
@@ -412,7 +488,14 @@ class ThermostatsTimersCard extends LitElement {
       white-space: nowrap;
     }
     .name {
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
       font-weight: 500;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
     }
     .sub {
       font-size: 0.85em;
@@ -421,6 +504,27 @@ class ThermostatsTimersCard extends LitElement {
     .sub .current {
       font-weight: 600;
       color: var(--primary-text-color);
+    }
+    /* The set point opens the temperature row: coloured under the mouse so
+       it reads as clickable. */
+    .target {
+      padding: 0 2px;
+      margin: 0 -2px;
+      border: 0;
+      border-radius: 4px;
+      background: none;
+      font: inherit;
+      color: inherit;
+      text-decoration: underline dotted;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition:
+        color 0.15s,
+        background-color 0.15s;
+    }
+    .target:hover {
+      color: var(--primary-color, #03a9f4);
+      background: color-mix(in srgb, var(--primary-color, #03a9f4) 12%, transparent);
     }
     .warn {
       flex: none;
@@ -464,6 +568,9 @@ class ThermostatsTimersCard extends LitElement {
           border-box;
       cursor: pointer;
     }
+    .hour:hover:not(:disabled) {
+      --fill: color-mix(in srgb, var(--primary-color, #03a9f4) 22%, var(--secondary-background-color, #2a2a2a));
+    }
     /* Minutes do not fit beside their unit: the unit goes underneath. */
     .hour.min {
       flex-direction: column;
@@ -483,6 +590,9 @@ class ThermostatsTimersCard extends LitElement {
     .hour.on {
       --fill: var(--primary-color, #03a9f4);
       color: var(--text-primary-color, #fff);
+    }
+    .hour.on:hover:not(:disabled) {
+      --fill: color-mix(in srgb, var(--primary-color, #03a9f4) 80%, var(--primary-text-color, #fff));
     }
     .hour:disabled {
       opacity: 0.45;
@@ -548,10 +658,40 @@ class ThermostatsTimersCard extends LitElement {
         conic-gradient(var(--primary-color, #03a9f4) var(--turn), var(--divider-color, #444) 0)
           border-box;
     }
-    .pick:hover,
+    /* Under the mouse, open, and open under the mouse: three fills, so
+       the hover still shows on an open button. */
+    .pick:hover:not(:disabled),
     .pick.on {
       --fill: var(--secondary-background-color, #2a2a2a);
       color: var(--primary-color, #03a9f4);
+    }
+    .pick.on:hover:not(:disabled) {
+      --fill: color-mix(in srgb, var(--primary-color, #03a9f4) 22%, var(--secondary-background-color, #2a2a2a));
+    }
+    /* The temperature row: − value + and what to do with it. */
+    .tune {
+      flex: 1 1 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .tune .value {
+      min-width: 4.5em;
+      text-align: center;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary-text-color);
+    }
+    .tune .round:hover {
+      color: var(--primary-color, #03a9f4);
+      border-color: currentColor;
+    }
+    .btn.primary {
+      border-color: var(--primary-color, #03a9f4);
+      background: var(--primary-color, #03a9f4);
+      color: var(--text-primary-color, #fff);
     }
     /* The question takes a line of its own, so nothing beside it moves. */
     .asking {
@@ -591,7 +731,8 @@ class ThermostatsTimersCard extends LitElement {
       opacity: 0.45;
       cursor: default;
     }
-    .who:focus-visible,
+    .name:focus-visible,
+    .target:focus-visible,
     .hour:focus-visible,
     .round:focus-visible,
     .btn:focus-visible {

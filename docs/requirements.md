@@ -89,3 +89,15 @@ Vreau să vezi exemplele de automatizări care le-am pus în `docs/yamls` pentru
 - Când un eveniment e în progres și următorul e deja în intervalul de pornire dinainte, cardul arată evenimentul în progres: numele lui, cu verde, și ora lui de sfârșit.
 - Când evenimentul în progres se termină, cardul trece la următorul: albastru până începe, cu ora lui de sfârșit.
 - Dispozitivul rămâne activ fără întrerupere între cele două evenimente.
+
+### Animație pe butoanele de durată (2026-12-21)
+
+- Butoanele de durată ale timerelor au o animație la mouse-over.
+
+### Altă temperatură din card (2026-12-21)
+
+- Click pe temperatura setată (ținta, ex. `22.5 °C → 21.5 °C · Auto`) deschide un selector de temperatură, cu pas de 0.5 °C.
+- Temperatura țintă își schimbă puțin culoarea la mouse-over, ca să se vadă că e clicabilă.
+- Pot alege ca temperatura să fie valabilă doar acum: dispozitivul rămâne la ea cât timp e pornit de timer sau eveniment, inclusiv dacă pornesc alt timer între timp. Când dispozitivul revine, data viitoare folosește iar temperatura de confort.
+- Sau o pot salva ca temperatură de confort (Comfort temperature) a dispozitivului.
+- Când dispozitivul nu e pornit, pot doar s-o salvez ca temperatură de confort.

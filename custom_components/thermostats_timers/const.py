@@ -62,6 +62,9 @@ STATES = [STATE_IDLE, STATE_TIMER, STATE_CALENDAR, STATE_TIMER_AND_CALENDAR]
 SERVICE_START_TIMER = "start_timer"
 SERVICE_CANCEL_TIMER = "cancel_timer"
 ATTR_MINUTES = "minutes"
+SERVICE_SET_TEMPERATURE = "set_temperature"
+ATTR_TEMPERATURE_FIELD = "temperature"
+ATTR_SAVE = "save"
 MAX_TIMER_MINUTES = 24 * 60
 
 # How often the calendar is read again.

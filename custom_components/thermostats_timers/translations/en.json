@@ -188,11 +188,28 @@
     "cancel_timer": {
       "name": "Cancel timer",
       "description": "Stops the timer. The device returns unless a calendar event still needs it."
+    },
+    "set_temperature": {
+      "name": "Set temperature",
+      "description": "Holds an active device at another temperature until it returns, or saves the temperature as its comfort temperature.",
+      "fields": {
+        "temperature": {
+          "name": "Temperature",
+          "description": "The temperature to hold."
+        },
+        "save": {
+          "name": "Save as comfort temperature",
+          "description": "Keep it for every later timer and event, not only this time."
+        }
+      }
     }
   },
   "exceptions": {
     "invalid_months": {
       "message": "\"{value}\" is not a list of months. Write month numbers or ranges, for example: 10-4 or 10-4, 6. Empty means all year."
+    },
+    "not_active": {
+      "message": "The device is not on for a timer or an event. Start a timer first, or save the temperature as the comfort temperature."
     }
   }
 }

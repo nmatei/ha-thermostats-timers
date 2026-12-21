@@ -188,11 +188,28 @@
     "cancel_timer": {
       "name": "Anulează timer",
       "description": "Oprește timer-ul. Dispozitivul revine, dacă nu mai are nevoie de el un eveniment din calendar."
+    },
+    "set_temperature": {
+      "name": "Setează temperatura",
+      "description": "Ține un device activ la altă temperatură până revine, sau salvează temperatura ca temperatură de confort.",
+      "fields": {
+        "temperature": {
+          "name": "Temperatură",
+          "description": "Temperatura la care este ținut."
+        },
+        "save": {
+          "name": "Salvează ca temperatură de confort",
+          "description": "Păstreaz-o pentru toate timerele și evenimentele următoare, nu doar acum."
+        }
+      }
     }
   },
   "exceptions": {
     "invalid_months": {
       "message": "„{value}” nu este o listă de luni. Scrie numere de luni sau intervale, de exemplu: 10-4 sau 10-4, 6. Gol înseamnă tot anul."
+    },
+    "not_active": {
+      "message": "Device-ul nu este pornit pentru un timer sau un eveniment. Pornește întâi un timer, sau salvează temperatura ca temperatură de confort."
     }
   }
 }

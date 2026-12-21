@@ -50,7 +50,7 @@ The integration owns no devices. It reads and commands entities of other integra
 | `climate` entities (Salus thermostats, Midea and Daikin air conditioners) | `set_preset_mode`, `turn_on`, `set_temperature`, `turn_off` | `controller.py` (`_apply_comfort`, `_apply_end`) | `last_error` on the sensor; applied once the entity answers again. An end action that failed is retried the same way |
 | One `calendar` entity (Google Calendar) | `calendar.get_events`, every 5 minutes and when the entity changes | `controller.py` (`_refresh_calendar`) | the events read before stay in use; before the first successful read nothing is turned off because of the calendar |
 
-Upstream: the card (through the timer sensor's attributes and the two actions) and any automation the owner writes against them. Attribute names and action fields are that contract.
+Upstream: the card (through the timer sensor's attributes and its actions `start_timer`, `cancel_timer`, `set_temperature`) and any automation the owner writes against them. Attribute names and action fields are that contract.
 
 ## Conventions
 - Calendar rules go in `schedule.py` as pure functions; the controller only feeds them events and the clock.
@@ -70,6 +70,7 @@ Upstream: the card (through the timer sensor's attributes and the two actions) a
 - `Device.active` is stored and stays true from the moment the comfort settings are applied until the end action **succeeded**. This is what returns a device after a restart or after it was unreachable. Do not clear it on a failed end action.
 - A device is on while any reason holds (timer or event); the end action runs only when the last one is gone.
 - Nothing is turned off because of the calendar before the calendar was read once (`_calendar_unknown`).
+- `Device.temperature_override` (set by `set_temperature` without `save`) replaces the comfort temperature while the device is active. It is stored and cleared together with `active`, only after the end action succeeded.
 - Stored data must keep loading (`Device.restore` tolerates missing keys).
 - Five settings change at run time (`LIVE_SETTINGS`): comfort temperature, keywords, lead time, months, icon. Their entities write them into the subentry, `config_signature` leaves them out so that this does not reload the entry, and `async_settings_changed` takes them over. Their stored shape is the form's (lead time as `{hours, minutes, seconds}`, months as a list of strings).
 - The version is the same in `manifest.json`, `const.py` (`VERSION`), `card/package.json` and `card/package-lock.json`.

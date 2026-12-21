@@ -67,6 +67,18 @@ export function working(state: string | undefined, hvacAction: unknown): boolean
   return state !== undefined && !['off', 'unavailable', 'unknown'].includes(state);
 }
 
+/** The range and step of a temperature chosen on the card, as in `const.py`. */
+export const TEMPERATURE_MIN = 5;
+export const TEMPERATURE_MAX = 35;
+export const TEMPERATURE_STEP = 0.5;
+
+/** `value` moved by `steps` half degrees, on the half-degree grid, kept in range. */
+export function stepTemperature(value: number, steps: number): number {
+  const base = Number.isFinite(value) ? value : 21;
+  const next = Math.round(base / TEMPERATURE_STEP + steps) * TEMPERATURE_STEP;
+  return Math.min(TEMPERATURE_MAX, Math.max(TEMPERATURE_MIN, next));
+}
+
 /** 3725 → "1:02:05", 125 → "2:05". */
 export function formatRemaining(seconds: number): string {
   const pad = (value: number) => String(value).padStart(2, '0');

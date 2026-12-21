@@ -13,6 +13,11 @@ interface Strings {
   stop_yes: string;
   stop_no: string;
   event_until: string;
+  change_temperature: string;
+  temperature_down: string;
+  temperature_up: string;
+  temperature_now: string;
+  temperature_save: string;
   unavailable: string;
   not_found: string;
   no_devices: string;
@@ -35,6 +40,11 @@ const en: Strings = {
   stop_yes: 'Stop',
   stop_no: 'Keep',
   event_until: 'until {time}',
+  change_temperature: 'Change the temperature',
+  temperature_down: 'Lower',
+  temperature_up: 'Higher',
+  temperature_now: 'Only now',
+  temperature_save: 'Save as comfort',
   unavailable: 'The device does not answer. It is set as soon as it does.',
   not_found: '{entity} is not a Thermostats Timers device.',
   no_devices:
@@ -59,6 +69,11 @@ const ro: Strings = {
   stop_yes: 'Oprește',
   stop_no: 'Păstrează',
   event_until: 'până la {time}',
+  change_temperature: 'Schimbă temperatura',
+  temperature_down: 'Mai puțin',
+  temperature_up: 'Mai mult',
+  temperature_now: 'Doar acum',
+  temperature_save: 'Salvează Comfort',
   unavailable: 'Dispozitivul nu răspunde. Este setat imediat ce răspunde.',
   not_found: '{entity} nu este un dispozitiv Thermostats Timers.',
   no_devices:

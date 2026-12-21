@@ -21,7 +21,7 @@ from homeassistant.const import (
     STATE_UNKNOWN,
 )
 from homeassistant.core import CALLBACK_TYPE, Event as HassEvent, HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.event import (
     async_track_point_in_utc_time,
     async_track_state_change_event,
@@ -109,6 +109,9 @@ class Device:
         # True from the moment the comfort settings are applied until the end
         # action succeeded. Stored, so a restart still knows it has to revert.
         self.active = False
+        # Chosen on the card for as long as the device is active; dropped with
+        # `active`, once the end action succeeded.
+        self.temperature_override: float | None = None
         self.last_error: str | None = None
 
     def apply_settings(self, config: dict[str, Any]) -> None:
@@ -122,6 +125,13 @@ class Device:
             hours=lead.get("hours", 0), minutes=lead.get("minutes", 0)
         )
         self.months = [int(month) for month in config.get(CONF_MONTHS) or []]
+
+    @property
+    def target(self) -> float:
+        """The temperature an active device is held at."""
+        if self.temperature_override is not None:
+            return self.temperature_override
+        return self.temperature
 
     @property
     def state(self) -> str:
@@ -142,6 +152,7 @@ class Device:
             else None,
             "timer_minutes": self.timer_minutes,
             "active": self.active,
+            "temperature_override": self.temperature_override,
             "calendar_enabled": self.calendar_enabled,
         }
 
@@ -151,6 +162,8 @@ class Device:
             self.timer_ends_at = dt_util.as_utc(ends_at)
             self.timer_minutes = stored.get("timer_minutes")
         self.active = bool(stored.get("active", False))
+        override = stored.get("temperature_override")
+        self.temperature_override = float(override) if override is not None else None
         self.calendar_enabled = bool(stored.get("calendar_enabled", True))
 
 
@@ -273,6 +286,23 @@ class TimersController:
         await self._save()
         await self.async_evaluate()
 
+    async def async_set_temperature(
+        self, device: Device, temperature: float, save: bool
+    ) -> None:
+        """Hold the device at another temperature, or make it the comfort one."""
+        if save:
+            device.temperature_override = None
+            await self._save()
+            await self.async_set_setting(device, CONF_TEMPERATURE, temperature)
+            return
+        if device.timer_ends_at is None and device.event is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="not_active"
+            )
+        device.temperature_override = temperature
+        await self._save()
+        await self.async_evaluate(reconcile=device)
+
     async def async_set_setting(self, device: Device, key: str, value: Any) -> None:
         """Write one of `LIVE_SETTINGS` into the subentry; empty removes it."""
         subentry = self.entry.subentries[device.subentry_id]
@@ -334,6 +364,7 @@ class TimersController:
                         changed = True
                 elif device.active and await self._apply_end(device):
                     device.active = False
+                    device.temperature_override = None
                     changed = True
             if changed:
                 await self._save()
@@ -445,7 +476,7 @@ class TimersController:
         if state.state == STATE_OFF and device.end_action == END_TURN_OFF:
             return True
         target = state.attributes.get(ATTR_TEMPERATURE)
-        return target is not None and abs(float(target) - device.temperature) > 0.01
+        return target is not None and abs(float(target) - device.target) > 0.01
 
     async def _call(self, device: Device, service: str, **data: Any) -> None:
         await self.hass.services.async_call(
@@ -467,7 +498,7 @@ class TimersController:
                 device.hvac_mode or device.end_action == END_TURN_OFF
             ):
                 await self._call(device, "turn_on")
-            data: dict[str, Any] = {ATTR_TEMPERATURE: device.temperature}
+            data: dict[str, Any] = {ATTR_TEMPERATURE: device.target}
             if device.hvac_mode:
                 data["hvac_mode"] = device.hvac_mode
             await self._call(device, "set_temperature", **data)

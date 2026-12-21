@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+import pytest
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.util import dt as dt_util
 
 from .conftest import AC, AC_DEVICE, SALUS, SALUS_DEVICE, Climates, setup_entry
@@ -249,3 +251,135 @@ async def test_changing_the_comfort_temperature_applies_it_to_a_running_timer(
     (subentry,) = entry.subentries.values()
     assert subentry.data["temperature"] == 22.5
     assert hass.states.get(SALUS_TIMER).state == "timer"
+
+
+async def set_temperature(
+    hass: HomeAssistant, entity_id: str, temperature: float, save: bool = False
+) -> None:
+    await hass.services.async_call(
+        "thermostats_timers",
+        "set_temperature",
+        {"entity_id": entity_id, "temperature": temperature, "save": save},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+
+
+async def test_set_temperature_holds_the_device_at_the_chosen_temperature(
+    hass: HomeAssistant, climates: Climates
+):
+    entry = await setup_entry(hass, [SALUS_DEVICE], calendar=None)
+    await start_timer(hass, SALUS_TIMER, 60)
+    climates.clear()
+
+    await set_temperature(hass, SALUS_TIMER, 23.5)
+
+    assert climates.for_entity(SALUS) == [
+        COMFORT_SALUS[0],
+        ("set_temperature", {"temperature": 23.5}),
+    ]
+    state = hass.states.get(SALUS_TIMER)
+    assert state.attributes["temperature_override"] == 23.5
+    # The comfort temperature stays as it was.
+    assert state.attributes["temperature"] == 21.0
+    (subentry,) = entry.subentries.values()
+    assert subentry.data["temperature"] == 21.0
+
+
+async def test_reconcile_keeps_the_chosen_temperature(
+    hass: HomeAssistant, climates: Climates, freezer
+):
+    await setup_entry(hass, [SALUS_DEVICE], calendar=None)
+    await start_timer(hass, SALUS_TIMER, 240)
+    await set_temperature(hass, SALUS_TIMER, 23.5)
+    climates.clear()
+    await advance(hass, freezer, minutes=15, seconds=1)
+    assert climates.log == []
+
+
+async def test_chosen_temperature_survives_a_new_timer(
+    hass: HomeAssistant, climates: Climates
+):
+    await setup_entry(hass, [SALUS_DEVICE], calendar=None)
+    await start_timer(hass, SALUS_TIMER, 60)
+    await set_temperature(hass, SALUS_TIMER, 23.5)
+    climates.clear()
+    await start_timer(hass, SALUS_TIMER, 120)
+    assert climates.log == []
+    assert hass.states.get(SALUS_TIMER).attributes["temperature_override"] == 23.5
+
+
+async def test_chosen_temperature_is_dropped_when_the_device_returns(
+    hass: HomeAssistant, climates: Climates, freezer
+):
+    await setup_entry(hass, [SALUS_DEVICE], calendar=None)
+    await start_timer(hass, SALUS_TIMER, 60)
+    await set_temperature(hass, SALUS_TIMER, 23.5)
+
+    # The end action fails: the chosen temperature is kept with `active`.
+    climates.set_unavailable(SALUS)
+    await advance(hass, freezer, minutes=60, seconds=1)
+    assert hass.states.get(SALUS_TIMER).attributes["temperature_override"] == 23.5
+
+    climates.set_available(SALUS)
+    await hass.async_block_till_done()
+    assert hass.states.get(SALUS_TIMER).attributes["temperature_override"] is None
+
+    climates.clear()
+    await start_timer(hass, SALUS_TIMER, 60)
+    assert climates.for_entity(SALUS) == COMFORT_SALUS
+
+
+async def test_saving_the_temperature_changes_the_comfort_temperature(
+    hass: HomeAssistant, climates: Climates
+):
+    entry = await setup_entry(hass, [SALUS_DEVICE], calendar=None)
+    await start_timer(hass, SALUS_TIMER, 60)
+    await set_temperature(hass, SALUS_TIMER, 23.5)
+    climates.clear()
+
+    await set_temperature(hass, SALUS_TIMER, 22.0, save=True)
+
+    assert climates.for_entity(SALUS) == [
+        COMFORT_SALUS[0],
+        ("set_temperature", {"temperature": 22.0}),
+    ]
+    state = hass.states.get(SALUS_TIMER)
+    assert state.attributes["temperature"] == 22.0
+    assert state.attributes["temperature_override"] is None
+    (subentry,) = entry.subentries.values()
+    assert subentry.data["temperature"] == 22.0
+
+
+async def test_saving_the_temperature_of_an_idle_device_does_not_touch_it(
+    hass: HomeAssistant, climates: Climates
+):
+    entry = await setup_entry(hass, [SALUS_DEVICE], calendar=None)
+    await set_temperature(hass, SALUS_TIMER, 22.0, save=True)
+    assert climates.log == []
+    (subentry,) = entry.subentries.values()
+    assert subentry.data["temperature"] == 22.0
+
+
+async def test_choosing_a_temperature_for_an_idle_device_is_refused(
+    hass: HomeAssistant, climates: Climates
+):
+    await setup_entry(hass, [SALUS_DEVICE], calendar=None)
+    with pytest.raises(ServiceValidationError):
+        await set_temperature(hass, SALUS_TIMER, 23.5)
+    assert climates.log == []
+    assert hass.states.get(SALUS_TIMER).attributes["temperature_override"] is None
+
+
+async def test_chosen_temperature_survives_a_restart(
+    hass: HomeAssistant, climates: Climates
+):
+    entry = await setup_entry(hass, [SALUS_DEVICE], calendar=None)
+    await start_timer(hass, SALUS_TIMER, 60)
+    await set_temperature(hass, SALUS_TIMER, 23.5)
+    climates.clear()
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert hass.states.get(SALUS_TIMER).attributes["temperature_override"] == 23.5
+    assert climates.log == []

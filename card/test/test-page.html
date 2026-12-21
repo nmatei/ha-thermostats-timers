@@ -113,6 +113,8 @@
             { key: 'ac_kitchen', name: 'AC Kitchen', glyph: '🌀', state: 'off', action: 'Off', current: 18.7, target: 22 },
           ];
       const timers = {}; // key -> { ends_at, minutes }
+      const overrides = {}; // key -> temperature chosen for now
+      let comfort = 21;
       params.getAll('timer').forEach((index, i) => {
         const minutes = [120, 30, 240][i % 3];
         timers[DEVICES[Number(index)].key] = {
@@ -151,7 +153,7 @@
               action: heating.has(device.key) ? 'Heating' : device.action,
               hvac_action: heating.has(device.key) ? 'heating' : device.action.toLowerCase(),
               current_temperature: device.current,
-              temperature: timer || event ? 21 : device.target,
+              temperature: timer || event ? (overrides[device.key] ?? comfort) : device.target,
             },
           };
           states[sensor] = {
@@ -160,7 +162,8 @@
               friendly_name: `${device.name} Timer`,
               climate_entity: `climate.${device.key}`,
               device_icon: icons.has(device.key) ? 'mdi:star' : null,
-              temperature: 21,
+              temperature: comfort,
+              temperature_override: overrides[device.key] ?? null,
               timer_ends_at: timer?.ends_at ?? null,
               timer_minutes: timer?.minutes ?? null,
               calendar_starts_at: event
@@ -190,8 +193,16 @@
                 ends_at: new Date(Date.now() + data.minutes * 60e3).toISOString(),
                 minutes: data.minutes,
               };
+            } else if (service === 'set_temperature') {
+              if (data.save) {
+                comfort = data.temperature;
+                delete overrides[key];
+              } else {
+                overrides[key] = data.temperature;
+              }
             } else {
               delete timers[key];
+              delete overrides[key];
             }
             push();
           },

@@ -9,6 +9,7 @@ import {
   parseDurations,
   remainingSeconds,
   started,
+  stepTemperature,
   turn,
   working,
   twice,
@@ -89,4 +90,14 @@ test('without an action, a climate entity works unless it is off or unreachable'
   assert.equal(working('unavailable', undefined), false);
   assert.equal(working('unknown', null), false);
   assert.equal(working(undefined, undefined), false);
+});
+
+test('a chosen temperature moves in half degrees and stays in range', () => {
+  assert.equal(stepTemperature(21, 1), 21.5);
+  assert.equal(stepTemperature(21, -1), 20.5);
+  assert.equal(stepTemperature(21.3, 0), 21.5);
+  assert.equal(stepTemperature(21.2, 1), 21.5);
+  assert.equal(stepTemperature(35, 1), 35);
+  assert.equal(stepTemperature(5, -1), 5);
+  assert.equal(stepTemperature(NaN, 0), 21);
 });

@@ -14,9 +14,14 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import (
     ATTR_MINUTES,
+    ATTR_SAVE,
+    ATTR_TEMPERATURE_FIELD,
     DOMAIN,
+    MAX_TEMPERATURE,
     MAX_TIMER_MINUTES,
+    MIN_TEMPERATURE,
     SERVICE_CANCEL_TIMER,
+    SERVICE_SET_TEMPERATURE,
     SERVICE_START_TIMER,
     STATES,
 )
@@ -49,6 +54,16 @@ async def async_setup_entry(
     platform.async_register_entity_service(
         SERVICE_CANCEL_TIMER, None, "async_cancel_timer"
     )
+    platform.async_register_entity_service(
+        SERVICE_SET_TEMPERATURE,
+        {
+            vol.Required(ATTR_TEMPERATURE_FIELD): vol.All(
+                vol.Coerce(float), vol.Range(min=MIN_TEMPERATURE, max=MAX_TEMPERATURE)
+            ),
+            vol.Optional(ATTR_SAVE, default=False): bool,
+        },
+        "async_set_temperature",
+    )
 
 
 class TimerSensor(DeviceEntity, SensorEntity):
@@ -70,6 +85,7 @@ class TimerSensor(DeviceEntity, SensorEntity):
             "climate_entity": device.climate_entity,
             "device_icon": device.icon,
             "temperature": device.temperature,
+            "temperature_override": device.temperature_override,
             "timer_ends_at": device.timer_ends_at.isoformat()
             if device.timer_ends_at
             else None,
@@ -85,3 +101,6 @@ class TimerSensor(DeviceEntity, SensorEntity):
 
     async def async_cancel_timer(self) -> None:
         await self.controller.async_cancel_timer(self.device)
+
+    async def async_set_temperature(self, temperature: float, save: bool = False) -> None:
+        await self.controller.async_set_temperature(self.device, temperature, save)
