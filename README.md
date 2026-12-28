@@ -47,6 +47,8 @@ A device turns on its **lead time** before the event starts and returns when the
 
 Requires Home Assistant 2026.11 or newer.
 
+> **Not in the Marketplace search yet.** For now it installs only from the repository's link, as below. The request to list it is waiting for approval: [hacs/default#17431](https://github.com/hacs/default/pull/17431).
+
 1. Open **Settings → Marketplace**.
 2. Under **Add from link**, enter `https://github.com/nmatei/ha-thermostats-timers` (or `nmatei/ha-thermostats-timers`). Connect your GitHub account if the dialog asks for it.
 3. Install **Thermostats Timers** and restart Home Assistant.
