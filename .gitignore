@@ -18,6 +18,3 @@ node_modules/
 
 # Local environment
 .env
-
-# personal yaml files
-docs/yamls/*.yaml

@@ -58,24 +58,58 @@
           }
         },
       );
-      const GLYPHS = {
-        'mdi:close': '✕',
-        'mdi:timer-outline': '⏱',
-        'mdi:timer-plus-outline': '⏲',
-        'mdi:calendar-clock': '📅',
-        'mdi:thermostat': '🌡',
-        'mdi:alert-circle-outline': '⚠',
-        'mdi:star': '★',
+      // Shapes of the Material Design Icons used here (Apache 2.0, @mdi/js).
+      const ICONS = {
+        'mdi:close':
+          'M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z',
+        'mdi:timer-outline':
+          'M12,20A7,7 0 0,1 5,13A7,7 0 0,1 12,6A7,7 0 0,1 19,13A7,7 0 0,1 12,20M19.03,7.39L20.45,5.97C20,5.46 19.55,5 19.04,4.56L17.62,6C16.07,4.74 14.12,4 12,4A9,9 0 0,0 3,13A9,9 0 0,0 12,22C17,22 21,17.97 21,13C21,10.88 20.26,8.93 19.03,7.39M11,14H13V8H11M15,1H9V3H15V1Z',
+        'mdi:timer-plus-outline':
+          'M11 8H13V14H11V8M15 1H9V3H15V1M12 20C8.13 20 5 16.87 5 13S8.13 6 12 6 19 9.13 19 13C19.7 13 20.36 13.13 21 13.35C21 13.23 21 13.12 21 13C21 10.88 20.26 8.93 19.03 7.39L20.45 5.97C20 5.46 19.55 5 19.04 4.56L17.62 6C16.07 4.74 14.12 4 12 4C7.03 4 3 8.03 3 13S7.03 22 12 22C12.59 22 13.16 21.94 13.71 21.83C13.4 21.25 13.18 20.6 13.08 19.91C12.72 19.96 12.37 20 12 20M20 18V15H18V18H15V20H18V23H20V20H23V18H20Z',
+        'mdi:calendar-clock':
+          'M15,13H16.5V15.82L18.94,17.23L18.19,18.53L15,16.69V13M19,8H5V19H9.67C9.24,18.09 9,17.07 9,16A7,7 0 0,1 16,9C17.07,9 18.09,9.24 19,9.67V8M5,21C3.89,21 3,20.1 3,19V5C3,3.89 3.89,3 5,3H6V1H8V3H16V1H18V3H19A2,2 0 0,1 21,5V11.1C22.24,12.36 23,14.09 23,16A7,7 0 0,1 16,23C14.09,23 12.36,22.24 11.1,21H5M16,11.15A4.85,4.85 0 0,0 11.15,16C11.15,18.68 13.32,20.85 16,20.85A4.85,4.85 0 0,0 20.85,16C20.85,13.32 18.68,11.15 16,11.15Z',
+        'mdi:thermostat':
+          'M16.95,16.95L14.83,14.83C15.55,14.1 16,13.1 16,12C16,11.26 15.79,10.57 15.43,10L17.6,7.81C18.5,9 19,10.43 19,12C19,13.93 18.22,15.68 16.95,16.95M12,5C13.57,5 15,5.5 16.19,6.4L14,8.56C13.43,8.21 12.74,8 12,8A4,4 0 0,0 8,12C8,13.1 8.45,14.1 9.17,14.83L7.05,16.95C5.78,15.68 5,13.93 5,12A7,7 0 0,1 12,5M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z',
+        'mdi:alert-circle-outline':
+          'M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z',
+        'mdi:star':
+          'M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z',
+        'mdi:minus':
+          'M19,13H5V11H19V13Z',
+        'mdi:plus':
+          'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z',
+        'mdi:content-save-outline':
+          'M17 3H5C3.89 3 3 3.9 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V7L17 3M19 19H5V5H16.17L19 7.83V19M12 12C10.34 12 9 13.34 9 15S10.34 18 12 18 15 16.66 15 15 13.66 12 12 12M6 6H15V10H6V6Z',
+        'mdi:sofa':
+          'M12.5 7C12.5 5.89 13.39 5 14.5 5H18C19.1 5 20 5.9 20 7V9.16C18.84 9.57 18 10.67 18 11.97V14H12.5V7M6 11.96V14H11.5V7C11.5 5.89 10.61 5 9.5 5H6C4.9 5 4 5.9 4 7V9.15C5.16 9.56 6 10.67 6 11.96M20.66 10.03C19.68 10.19 19 11.12 19 12.12V15H5V12C5 10.9 4.11 10 3 10S1 10.9 1 12V17C1 18.1 1.9 19 3 19V21H5V19H19V21H21V19C22.1 19 23 18.1 23 17V12C23 10.79 21.91 9.82 20.66 10.03Z',
+        'mdi:bed':
+          'M19,7H11V14H3V5H1V20H3V17H21V20H23V11A4,4 0 0,0 19,7M7,13A3,3 0 0,0 10,10A3,3 0 0,0 7,7A3,3 0 0,0 4,10A3,3 0 0,0 7,13Z',
+        'mdi:air-conditioner':
+          'M6.59,0.66C8.93,-1.15 11.47,1.06 12.04,4.5C12.47,4.5 12.89,4.62 13.27,4.84C13.79,4.24 14.25,3.42 14.07,2.5C13.65,0.35 16.06,-1.39 18.35,1.58C20.16,3.92 17.95,6.46 14.5,7.03C14.5,7.46 14.39,7.89 14.16,8.27C14.76,8.78 15.58,9.24 16.5,9.06C18.63,8.64 20.38,11.04 17.41,13.34C15.07,15.15 12.53,12.94 11.96,9.5C11.53,9.5 11.11,9.37 10.74,9.15C10.22,9.75 9.75,10.58 9.93,11.5C10.35,13.64 7.94,15.39 5.65,12.42C3.83,10.07 6.05,7.53 9.5,6.97C9.5,6.54 9.63,6.12 9.85,5.74C9.25,5.23 8.43,4.76 7.5,4.94C5.37,5.36 3.62,2.96 6.59,0.66M5,16H7A2,2 0 0,1 9,18V24H7V22H5V24H3V18A2,2 0 0,1 5,16M5,18V20H7V18H5M12.93,16H15L12.07,24H10L12.93,16M18,16H21V18H18V22H21V24H18A2,2 0 0,1 16,22V18A2,2 0 0,1 18,16Z',
+        'mdi:desk':
+          'M3 6H21C21.55 6 22 6.45 22 7C22 7.55 21.55 8 21 8V19H19V17H15V19H13V8H5V19H3V8C2.45 8 2 7.55 2 7C2 6.45 2.45 6 3 6M16 10.5V11H18V10.5C18 10.22 17.78 10 17.5 10H16.5C16.22 10 16 10.22 16 10.5M16 14.5V15H18V14.5C18 14.22 17.78 14 17.5 14H16.5C16.22 14 16 14.22 16 14.5Z',
+        'mdi:church':
+          'M18 12.22V9L13 6.5V5H15V3H13V1H11V3H9V5H11V6.5L6 9V12.22L2 14V22H10V19C10 17.9 10.9 17 12 17S14 17.9 14 19V22H22V14L18 12.22M12 13.5C11.17 13.5 10.5 12.83 10.5 12S11.17 10.5 12 10.5 13.5 11.17 13.5 12 12.83 13.5 12 13.5Z',
+        'mdi:bee':
+          'M17.4 9C17 7.8 16.2 7 15 6.5V5H14V6.4H13.6C12.5 6.4 11.6 6.8 10.8 7.6L10.4 8L9 7.5C8.7 7.4 8.4 7.3 8 7.3C7.4 7.3 6.8 7.5 6.3 7.9C5.7 8.3 5.4 8.8 5.2 9.3C5 10 5 10.6 5.2 11.3C5.5 12 5.8 12.5 6.3 12.8C5.9 14.3 6.2 15.6 7.3 16.7C8.1 17.5 9 17.9 10.1 17.9C10.6 17.9 10.9 17.9 11.2 17.8C11.8 18.6 12.6 19.1 13.6 19.1C13.9 19.1 14.3 19.1 14.6 19C15.2 18.8 15.6 18.4 16 17.9C16.4 17.3 16.6 16.8 16.6 16.2C16.6 15.8 16.6 15.5 16.5 15.2L16 13.6L16.6 13.2C17.4 12.4 17.8 11.3 17.7 10.1H19V9H17.4M7.7 11.3C7.1 11 6.9 10.6 7.1 10C7.3 9.4 7.7 9.2 8.3 9.4L11.5 10.6C9.9 11.4 8.7 11.6 7.7 11.3M14 16.9C13.4 17.1 13 16.9 12.7 16.3C12.4 15.3 12.6 14.1 13.4 12.5L14.6 15.6C14.8 16.3 14.6 16.7 14 16.9M15.2 11.6L14.6 10V9.9L14.3 9.6H14.2L12.6 9C13 8.7 13.4 8.5 13.9 8.5C14.4 8.5 14.9 8.7 15.3 9.1C15.7 9.5 15.9 9.9 15.9 10.4C15.7 10.7 15.5 11.2 15.2 11.6Z',
+        'mdi:silverware-fork-knife':
+          'M11,9H9V2H7V9H5V2H3V9C3,11.12 4.66,12.84 6.75,12.97V22H9.25V12.97C11.34,12.84 13,11.12 13,9V2H11V9M16,6V14H18.5V22H21V2C18.24,2 16,4.24 16,6Z',
+      };
+      const draw = (element, name) => {
+        element.innerHTML =
+          '<svg viewBox="0 0 24 24" style="display:block;width:100%;height:100%;fill:currentColor">' +
+          `<path d="${ICONS[name] ?? ICONS['mdi:thermostat']}"/></svg>`;
+        element.style.cssText +=
+          ';display:inline-block;width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px)';
       };
       customElements.define(
         'ha-icon',
         class extends HTMLElement {
           set icon(value) {
-            this.textContent = GLYPHS[value] ?? '•';
+            draw(this, value);
           }
           connectedCallback() {
             if (this.hasAttribute('icon')) this.icon = this.getAttribute('icon');
-            this.style.cssText += ';font-size:14px;line-height:1';
           }
         },
       );
@@ -83,8 +117,7 @@
         'ha-state-icon',
         class extends HTMLElement {
           set stateObj(value) {
-            this.textContent = value?.attributes?.glyph ?? '🌡';
-            this.style.cssText += ';font-size:20px;line-height:1;width:24px;text-align:center';
+            draw(this, value?.attributes?.icon ?? 'mdi:thermostat');
           }
         },
       );
@@ -97,7 +130,7 @@
       // ?started=N (the event of device N has started), ?error=N,
       // ?icon=N (device N has its own icon),
       // ?heating=N (device N heats on its own, without a timer or an event),
-      // ?empty (no devices), ?click=<css selector> (repeatable).
+      // ?demo (the devices of the README's pictures), ?empty (no devices), ?click=<css selector> (repeatable).
       const params = new URLSearchParams(location.search);
       if (params.get('theme') === 'light') document.documentElement.dataset.theme = 'light';
       if (params.has('width')) document.querySelector('main').style.maxWidth = `${params.get('width')}px`;
@@ -106,11 +139,18 @@
       // A small in-page imitation of the integration.
       const DEVICES = params.has('empty')
         ? []
+        : params.has('demo')
+        ? [
+            { key: 'bedroom', name: 'Bedroom', icon: 'mdi:bed', state: 'heat', action: 'Idle', current: 19.5, target: 17 },
+            { key: 'kitchen_ac', name: 'Kitchen AC', icon: 'mdi:air-conditioner', state: 'off', action: 'Off', current: 18.7, target: 22 },
+            { key: 'living_room', name: 'Living room', icon: 'mdi:sofa', state: 'heat', action: 'Idle', current: 19, target: 17 },
+            { key: 'office', name: 'Office', icon: 'mdi:desk', state: 'heat', action: 'Idle', current: 18.5, target: 16 },
+          ]
         : [
-            { key: 'sanctuar', name: 'Sanctuar', glyph: '⛪', state: 'heat', action: 'Idle', current: 20, target: 16 },
-            { key: 'albinute', name: 'Albinuțe', glyph: '🐝', state: 'heat', action: 'Idle', current: 20.5, target: 17 },
-            { key: 'sala_mare', name: 'Parter Sala Mare', glyph: '🍽', state: 'heat', action: 'Heating', current: 21, target: 17 },
-            { key: 'ac_kitchen', name: 'AC Kitchen', glyph: '🌀', state: 'off', action: 'Off', current: 18.7, target: 22 },
+            { key: 'sanctuar', name: 'Sanctuar', icon: 'mdi:church', state: 'heat', action: 'Idle', current: 20, target: 16 },
+            { key: 'albinute', name: 'Albinuțe', icon: 'mdi:bee', state: 'heat', action: 'Idle', current: 20.5, target: 17 },
+            { key: 'sala_mare', name: 'Parter Sala Mare', icon: 'mdi:silverware-fork-knife', state: 'heat', action: 'Heating', current: 21, target: 17 },
+            { key: 'ac_kitchen', name: 'AC Kitchen', icon: 'mdi:air-conditioner', state: 'off', action: 'Off', current: 18.7, target: 22 },
           ];
       const timers = {}; // key -> { ends_at, minutes }
       const overrides = {}; // key -> temperature chosen for now
@@ -122,8 +162,16 @@
           minutes,
         };
       });
-      const events = new Set(params.getAll('event').map((index) => DEVICES[Number(index)].key));
-      const startedEvents = new Set(params.getAll('started').map((index) => DEVICES[Number(index)].key));
+      const events = {}; // key -> { starts_at, ends_at, summary }
+      for (const [param, start] of [['event', 20], ['started', -25]]) {
+        for (const index of params.getAll(param)) {
+          events[DEVICES[Number(index)].key] = {
+            starts_at: new Date(Date.now() + start * 60e3).toISOString(),
+            ends_at: new Date(Date.now() + 95 * 60e3).toISOString(),
+            summary: params.has('demo') ? 'Movie night' : 'Repetiții cor',
+          };
+        }
+      }
       const errors = new Set(params.getAll('error').map((index) => DEVICES[Number(index)].key));
       const heating = new Set(params.getAll('heating').map((index) => DEVICES[Number(index)].key));
       const icons = new Set(params.getAll('icon').map((index) => DEVICES[Number(index)].key));
@@ -143,17 +191,20 @@
         const devices = {};
         for (const device of DEVICES) {
           const timer = timers[device.key];
-          const event = events.has(device.key) || startedEvents.has(device.key);
+          const event = events[device.key];
+          const target = timer || event ? (overrides[device.key] ?? comfort) : device.target;
+          // Like a real thermostat: held above the measured temperature, it heats.
+          const heats = heating.has(device.key) || ((timer || event) && device.current < target);
           const sensor = `sensor.${device.key}_timer`;
           states[`climate.${device.key}`] = {
-            state: device.state,
+            state: heats ? 'heat' : device.state,
             attributes: {
               friendly_name: device.name,
-              glyph: device.glyph,
-              action: heating.has(device.key) ? 'Heating' : device.action,
-              hvac_action: heating.has(device.key) ? 'heating' : device.action.toLowerCase(),
+              icon: device.icon,
+              action: heats ? 'Heating' : device.action,
+              hvac_action: heats ? 'heating' : device.action.toLowerCase(),
               current_temperature: device.current,
-              temperature: timer || event ? (overrides[device.key] ?? comfort) : device.target,
+              temperature: target,
             },
           };
           states[sensor] = {
@@ -166,11 +217,9 @@
               temperature_override: overrides[device.key] ?? null,
               timer_ends_at: timer?.ends_at ?? null,
               timer_minutes: timer?.minutes ?? null,
-              calendar_starts_at: event
-                ? new Date(Date.now() + (startedEvents.has(device.key) ? -25 : 20) * 60e3).toISOString()
-                : null,
-              calendar_ends_at: event ? new Date(Date.now() + 95 * 60e3).toISOString() : null,
-              event_summary: event ? 'Repetiții cor' : null,
+              calendar_starts_at: event?.starts_at ?? null,
+              calendar_ends_at: event?.ends_at ?? null,
+              event_summary: event?.summary ?? null,
               last_error: errors.has(device.key) ? 'unavailable' : null,
             },
           };
@@ -209,6 +258,8 @@
         };
       }
       push();
+      // For record-demo.mjs, which changes the devices while it records.
+      window.testPage = { DEVICES, events, push };
 
       document.getElementById('theme').addEventListener('click', () => {
         const root = document.documentElement;

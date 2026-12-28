@@ -13,14 +13,9 @@
 
 ## Cerințe
 
-### Exemple
-
-vezi `docs/yamls` pentru exemple de configurare YAML utilizate în automatizările Home Assistant
-vezi `docs/examples` pentru exemple de dashboard-uri utilizate în Home Assistant
-
 ### Descrierea problemei
 
-Momentan folosesc mai multe automatizari pentru a controla termostatele și aparatele de aer condiționat în funcție de evenimentele din calendar, dar și automatizări pentru timere care imi permit să rulez acțiuni la intervale de timp prestabilite (vezi yaml din `docs/yamls`).
+Momentan folosesc mai multe automatizari pentru a controla termostatele și aparatele de aer condiționat în funcție de evenimentele din calendar, dar și automatizări pentru timere care imi permit să rulez acțiuni la intervale de timp prestabilite.
 
 Problema este că gestionarea acestor automatizări devine complexă pe măsură ce numărul de dispozitive și evenimente din calendar crește, iar sincronizarea între calendar și timere devine dificil de menținut. De asemenea un restart de home assistant poate duce la pierderea stării curente a timere-lor și la necesitatea de a reinițializa manual anumite automatizări sau unele termostate rămân in starea de manual control dacă se face un restart al sistemului în timp ce acestea sunt active.
 
@@ -30,7 +25,7 @@ Problema este că gestionarea acestor automatizări devine complexă pe măsură
 
 Vreau o soluție care la configurare pot adăuga mai multe termostate (sau toate termostatele disponibile) și aparate de aer condiționat, să pot defini pentru fiecare o termperatură țintă și un program de funcționare bazat pe evenimentele din calendar și timere. De asemenea, soluția trebuie să gestioneze corect starea dispozitivelor după un restart al Home Assistant, fără a necesita reinițializarea manuală a automatizărilor sau a dispozitivelor.
 
-Soluția vreau să deseneze un type: custom card, care poate fi adăugat pe orice dashboard, aceasta trebuie să afiseze entitatea fiecărui termostat și aparat de aer condiționat configurat, împreună cu starea curentă, și apoi posibilitatea de a rula un timer pentru fiecare dispozitiv în parte, să pot alege pe cat timp vreau să ruleze timer-ul, apoi aceasta va schimba starea termostatului la temperatura si programul dorit, la final sa revina la starea initiala (vezi Timers din current-timers-dashboard.png).
+Soluția vreau să deseneze un type: custom card, care poate fi adăugat pe orice dashboard, aceasta trebuie să afiseze entitatea fiecărui termostat și aparat de aer condiționat configurat, împreună cu starea curentă, și apoi posibilitatea de a rula un timer pentru fiecare dispozitiv în parte, să pot alege pe cat timp vreau să ruleze timer-ul, apoi aceasta va schimba starea termostatului la temperatura si programul dorit, la final sa revina la starea initiala.
 
 Dacă un timer e deja running vreau in dreapta termostatului să văd timpul rămas până la finalizarea acestuia. să pot da cancel cu un confirm înainte (să nu dau din greșala x - cancel).
 
@@ -39,7 +34,7 @@ De asemenea, soluția trebuie să permită configurarea ușoară a temperaturii 
 #### Calendar
 
 Vreau ca soluția să permită integrarea cu calendarul pentru a prelua evenimentele și a ajusta automat temperatura și programul de funcționare al dispozitivelor în funcție de acestea. De asemenea, trebuie să fie posibilă configurarea regulilor care definesc cum evenimentele din calendar influențează starea dispozitivelor, inclusiv prioritizarea între evenimente și timere. Pentru fiecare dispozitiv sa pot defini daca vreau sa auto porneasca pentru evenimentele din calendar, la ce temperatură să fie setat, cu cît timp înainte de evenimentul din calendar trebuie să se activeze (am mai multe timpuri de termostate care vor activa încalzirea în pardoseală (necesită mai mult timp), unele vor activa încălzirea prin calorifere, altele prin aer condiționat), și să pot dezactiva această funcționalitate dacă doresc.
-Vreau să vezi exemplele de automatizări care le-am pus în `docs/yamls` pentru a înțelege cum sunt gestionate evenimentele din calendar și timerele, și soluția trebuie să funcționeze în continuare la fel ca până acum. De asemenea, soluția trebuie să fie flexibilă pentru a permite adăugarea de noi reguli și ajustarea comportamentului dispozitivelor fără a modifica manual automatizările existente.
+Soluția trebuie să gestioneze evenimentele din calendar și timerele la fel ca automatizările de până acum. De asemenea, soluția trebuie să fie flexibilă pentru a permite adăugarea de noi reguli și ajustarea comportamentului dispozitivelor fără a modifica manual automatizările existente.
 
 ### Precizări (2026-12-06)
 
@@ -101,3 +96,10 @@ Vreau să vezi exemplele de automatizări care le-am pus în `docs/yamls` pentru
 - Pot alege ca temperatura să fie valabilă doar acum: dispozitivul rămâne la ea cât timp e pornit de timer sau eveniment, inclusiv dacă pornesc alt timer între timp. Când dispozitivul revine, data viitoare folosește iar temperatura de confort.
 - Sau o pot salva ca temperatură de confort (Comfort temperature) a dispozitivului.
 - Când dispozitivul nu e pornit, pot doar s-o salvez ca temperatură de confort.
+
+### README, imagini și release (2026-12-28)
+
+- Automatizările vechi (YAML-urile și capturile lor) nu se mai păstrează în repo; în `docs/examples` rămân doar imaginile folosite în README.
+- README-ul are imagini actuale ale cardului și GIF-uri pentru: pornirea unui timer, schimbarea temperaturii de confort, un eveniment din calendar.
+- README-ul are linkuri către release-uri și downloads, și către Buy Me a Coffee, sus și jos.
+- Un document în `docs/` descrie cum se face un release și ce presupune.
