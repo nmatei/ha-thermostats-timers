@@ -6,6 +6,9 @@
     "climate",
     "frontend"
   ],
+  "categories": [
+    "climate"
+  ],
   "codeowners": [
     "@nmatei"
   ],
