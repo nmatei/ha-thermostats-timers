@@ -1,0 +1,15 @@
+target-version = "py313"
+
+[lint]
+# F, E9: real errors; B: likely bugs; I: import order.
+select = ["F", "E9", "B", "I"]
+
+[lint.isort]
+# As in Home Assistant's own code.
+force-sort-within-sections = true
+combine-as-imports = true
+known-first-party = ["custom_components"]
+section-order = ["future", "standard-library", "third-party", "homeassistant", "first-party", "local-folder"]
+
+[lint.isort.sections]
+homeassistant = ["homeassistant"]

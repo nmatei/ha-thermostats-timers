@@ -19,9 +19,9 @@ Copied from `.github/workflows/test.yml` and run locally in this form.
 | Type-check card | `cd card && npm run typecheck` |
 | Test card logic | `cd card && npm test` |
 | Build card | `cd card && npm run build` |
-| Lint Python (local only, not in CI) | `.venv/bin/ruff check --select F,E9,B custom_components tests` |
+| Format and lint everything | `scripts/format` (`--check` only reports) |
 
-No single verify command exists. Before a change is done: `pytest`, then in `card/` typecheck, test and build, in that order.
+No single verify command exists. Before a change is done: `scripts/format`, `pytest`, then in `card/` typecheck, test and build, in that order.
 
 `npm run build` writes `custom_components/thermostats_timers/frontend/thermostats-timers-card.js`, which is committed. CI rebuilds it and fails if the committed file differs, so rebuild and commit it with every card change.
 
@@ -58,6 +58,7 @@ Upstream: the card (through the timer sensor's attributes and its actions `start
 - Calendar rules go in `schedule.py` as pure functions; the controller only feeds them events and the clock.
 - Card logic that can be tested without a browser lives in `card/src/timers.ts` as pure functions; the element in `thermostats-timers-card.ts` only renders and calls them.
 - Every user-visible string exists in both English and Romanian: `translations/en.json` + `ro.json` for the integration, `card/src/i18n.ts` for the card.
+- Ruff formats and lints the Python code (`ruff.toml`), Prettier formats the card (`card/.prettierrc`); CI checks both. Do not format by hand.
 - Comments explain why, not what. Code, comments, commits and docs are in English; the owner writes to the assistant in Romanian and gets answers in Romanian.
 
 ## Testing
