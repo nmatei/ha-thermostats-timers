@@ -57,6 +57,8 @@ To install manually instead, copy the `custom_components/thermostats_timers` fol
 
 ## Setup
 
+Temperatures are in the unit Home Assistant uses, °C or °F. If you change that unit later, set the comfort temperatures again: they are not converted.
+
 1. **Settings → Devices & services → Add integration → Thermostats Timers.** Pick the calendar, or leave it empty to use timers only.
 2. On the integration's page press **Add device** for each thermostat or air conditioner:
 

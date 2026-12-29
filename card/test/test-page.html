@@ -130,6 +130,7 @@
       // ?started=N (the event of device N has started), ?error=N,
       // ?icon=N (device N has its own icon),
       // ?heating=N (device N heats on its own, without a timer or an event),
+      // ?fahrenheit (Home Assistant uses °F),
       // ?demo (the devices of the README's pictures), ?empty (no devices), ?click=<css selector> (repeatable).
       const params = new URLSearchParams(location.search);
       if (params.get('theme') === 'light') document.documentElement.dataset.theme = 'light';
@@ -154,7 +155,13 @@
           ];
       const timers = {}; // key -> { ends_at, minutes }
       const overrides = {}; // key -> temperature chosen for now
-      let comfort = 21;
+      if (params.has('fahrenheit')) {
+        for (const device of DEVICES) {
+          device.current = Math.round(device.current * 1.8 + 32);
+          device.target = Math.round(device.target * 1.8 + 32);
+        }
+      }
+      let comfort = params.has('fahrenheit') ? 70 : 21;
       params.getAll('timer').forEach((index, i) => {
         const minutes = [120, 30, 240][i % 3];
         timers[DEVICES[Number(index)].key] = {
@@ -228,6 +235,7 @@
         }
         card.hass = {
           language,
+          config: { unit_system: { temperature: params.has('fahrenheit') ? '°F' : '°C' } },
           states,
           entities,
           devices,

@@ -45,7 +45,6 @@ from .const import (
     CONF_RECONCILE_MINUTES,
     CONF_TEMPERATURE,
     DEFAULT_RECONCILE_MINUTES,
-    DEFAULT_TEMPERATURE,
     DOMAIN,
     END_PRESET,
     END_TURN_OFF,
@@ -59,6 +58,7 @@ from .const import (
     SUBENTRY_DEVICE,
 )
 from .schedule import Event, current_event, in_months, next_change, parse_keywords
+from .temperature import TemperatureRange, temperature_range
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -87,8 +87,15 @@ def config_signature(entry: ConfigEntry) -> dict[str, Any]:
 class Device:
     """One thermostat or air conditioner, its settings and why it is on."""
 
-    def __init__(self, subentry_id: str, name: str, config: dict[str, Any]) -> None:
+    def __init__(
+        self,
+        subentry_id: str,
+        name: str,
+        config: dict[str, Any],
+        temperatures: TemperatureRange,
+    ) -> None:
         self.subentry_id = subentry_id
+        self.temperatures = temperatures
         self.name = name
         self.climate_entity: str = config[CONF_CLIMATE_ENTITY]
         self.hvac_mode: str | None = config.get(CONF_HVAC_MODE) or None
@@ -116,7 +123,9 @@ class Device:
 
     def apply_settings(self, config: dict[str, Any]) -> None:
         """The settings that change without a reload (`LIVE_SETTINGS`)."""
-        self.temperature = float(config.get(CONF_TEMPERATURE) or DEFAULT_TEMPERATURE)
+        self.temperature = float(
+            config.get(CONF_TEMPERATURE) or self.temperatures.default
+        )
         self.icon: str | None = config.get(CONF_ICON) or None
         self.keywords_text: str = config.get(CONF_KEYWORDS) or ""
         self.keywords = parse_keywords(self.keywords_text)
@@ -176,7 +185,9 @@ class TimersController:
         self.calendar: str | None = entry.data.get(CONF_CALENDAR) or None
         self.signature = config_signature(entry)
         self.devices: dict[str, Device] = {
-            subentry_id: Device(subentry_id, subentry.title, dict(subentry.data))
+            subentry_id: Device(
+                subentry_id, subentry.title, dict(subentry.data), temperature_range(hass)
+            )
             for subentry_id, subentry in entry.subentries.items()
             if subentry.subentry_type == SUBENTRY_DEVICE
         }
@@ -476,7 +487,10 @@ class TimersController:
         if state.state == STATE_OFF and device.end_action == END_TURN_OFF:
             return True
         target = state.attributes.get(ATTR_TEMPERATURE)
-        return target is not None and abs(float(target) - device.target) > 0.01
+        return (
+            target is not None
+            and abs(float(target) - device.target) > device.temperatures.tolerance
+        )
 
     async def _call(self, device: Device, service: str, **data: Any) -> None:
         await self.hass.services.async_call(

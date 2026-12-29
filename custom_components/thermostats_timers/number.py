@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberMode
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime
+from homeassistant.const import EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -13,11 +13,10 @@ from .const import (
     CONF_TEMPERATURE,
     DOMAIN,
     MAX_LEAD_MINUTES,
-    MAX_TEMPERATURE,
-    MIN_TEMPERATURE,
 )
-from .controller import TimersController
+from .controller import Device, TimersController
 from .entity import DeviceEntity
+from .temperature import temperature_range
 
 
 async def async_setup_entry(
@@ -41,11 +40,15 @@ class ComfortTemperature(DeviceEntity, NumberEntity):
 
     _attr_device_class = NumberDeviceClass.TEMPERATURE
     _attr_entity_category = EntityCategory.CONFIG
-    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
-    _attr_native_min_value = MIN_TEMPERATURE
-    _attr_native_max_value = MAX_TEMPERATURE
-    _attr_native_step = 0.5
     _attr_mode = NumberMode.BOX
+
+    def __init__(self, controller: TimersController, device: Device, key: str) -> None:
+        super().__init__(controller, device, key)
+        temperatures = temperature_range(controller.hass)
+        self._attr_native_unit_of_measurement = temperatures.unit
+        self._attr_native_min_value = temperatures.minimum
+        self._attr_native_max_value = temperatures.maximum
+        self._attr_native_step = temperatures.step
 
     @property
     def native_value(self) -> float:

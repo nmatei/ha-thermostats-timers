@@ -195,7 +195,7 @@
       "fields": {
         "temperature": {
           "name": "Temperatură",
-          "description": "Temperatura la care este ținut."
+          "description": "Temperatura la care este ținut, în unitatea folosită de Home Assistant."
         },
         "save": {
           "name": "Salvează ca temperatură de confort",

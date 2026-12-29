@@ -32,10 +32,11 @@ set_temperature:
       example: 22.5
       selector:
         number:
+          # Wide enough for °C and °F; the action checks the range of the unit
+          # Home Assistant uses, which this file cannot know.
           min: 5
-          max: 35
+          max: 95
           step: 0.5
-          unit_of_measurement: "°C"
           mode: box
     save:
       default: false
