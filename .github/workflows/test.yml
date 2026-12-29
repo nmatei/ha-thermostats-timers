@@ -3,7 +3,8 @@ name: Test
 on:
   push:
     branches: [master]
-  pull_request:
+  # Pull requests: called by pr.yml.
+  workflow_call:
   workflow_dispatch:
 
 permissions:

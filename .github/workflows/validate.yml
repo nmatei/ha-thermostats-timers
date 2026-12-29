@@ -3,7 +3,8 @@ name: Validate
 on:
   push:
     branches: [master]
-  pull_request:
+  # Pull requests: called by pr.yml.
+  workflow_call:
   schedule:
     - cron: "0 4 * * 1"
   workflow_dispatch:

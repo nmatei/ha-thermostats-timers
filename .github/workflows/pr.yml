@@ -1,0 +1,37 @@
+name: PR checks
+
+# Every pull request runs the same tests and validation as master. "PR checks
+# result" is the single check to make required in a branch ruleset.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test
+    uses: ./.github/workflows/test.yml
+
+  validate:
+    name: Validate
+    uses: ./.github/workflows/validate.yml
+
+  result:
+    name: PR checks result
+    needs: [test, validate]
+    # Also when a check failed: a skipped job would count as passed.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every check must have passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Test, Validate: $RESULTS"
+          test "$RESULTS" = "success success"
