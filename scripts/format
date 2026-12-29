@@ -1,0 +1,20 @@
+#!/bin/sh
+# Formats the Python code (Ruff) and the card (Prettier).
+#   scripts/format           fix what can be fixed
+#   scripts/format --check   only report, as CI does
+cd "$(dirname "$0")/.." || exit 1
+ruff=ruff
+[ -x .venv/bin/ruff ] && ruff=.venv/bin/ruff
+python="custom_components tests"
+
+failed=0
+if [ "$1" = "--check" ]; then
+  $ruff check $python || failed=1
+  $ruff format --check $python || failed=1
+  npm --prefix card run --silent format:check || failed=1
+else
+  $ruff check --fix $python || failed=1
+  $ruff format $python || failed=1
+  npm --prefix card run --silent format || failed=1
+fi
+exit $failed

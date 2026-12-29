@@ -142,7 +142,10 @@ To do more around an event than this integration does (fan speeds, lights), writ
 python -m venv .venv && .venv/bin/pip install -r requirements_test.txt
 .venv/bin/pytest
 
-cd card && npm ci
+cd card && npm ci && cd ..
+scripts/format
+
+cd card
 npm run typecheck && npm test && npm run build
 ```
 

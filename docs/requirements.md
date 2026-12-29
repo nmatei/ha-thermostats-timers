@@ -107,3 +107,8 @@ Soluția trebuie să gestioneze evenimentele din calendar și timerele la fel ca
 ### Fahrenheit (2026-12-29)
 
 - Integrarea și cardul funcționează și pe un Home Assistant care folosește °F: valori implicite, limite, formular, entități, acțiunea `set_temperature` și card.
+
+### Verificări pe PR-uri și formatare (2026-12-29)
+
+- Pe fiecare pull request rulează testele și validările, cu un singur rezultat final (`pr.yml`).
+- Codul are formatare automată, cu uneltele uzuale pentru integrări Home Assistant, și o verificare a ei în CI.

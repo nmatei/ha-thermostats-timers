@@ -11,6 +11,25 @@ permissions:
   contents: read
 
 jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: card/package-lock.json
+      # The version the project uses, without the test dependencies.
+      - run: pip install "$(grep '^ruff==' requirements_test.txt)"
+      - run: npm ci
+        working-directory: card
+      # To fix what this reports, run scripts/format.
+      - run: scripts/format --check
+
   integration:
     runs-on: ubuntu-latest
     steps:

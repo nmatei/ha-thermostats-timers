@@ -13,6 +13,7 @@ Pushing a tag `vX.Y.Z` is what publishes a version. Everything after the tag is 
 4. **Check and build:**
 
    ```sh
+   scripts/format --check
    .venv/bin/pytest
    cd card && npm run typecheck && npm test && npm run build
    ```
