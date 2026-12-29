@@ -70,7 +70,9 @@ class CelsiusAirConditioner(ClimateEntity):
         self.async_write_ha_state()
 
 
-async def add_from_the_form(hass: HomeAssistant, climate_entity: str) -> MockConfigEntry:
+async def add_from_the_form(
+    hass: HomeAssistant, climate_entity: str
+) -> MockConfigEntry:
     """Add a device leaving the comfort temperature the form suggests."""
     entry = MockConfigEntry(domain=DOMAIN, title="Thermostats Timers", data={})
     entry.add_to_hass(hass)
@@ -135,7 +137,11 @@ async def test_the_form_asks_for_fahrenheit(
     )
     assert key.description["suggested_value"] == 70
     assert field.config["unit_of_measurement"] == "°F"
-    assert (field.config["min"], field.config["max"], field.config["step"]) == (41, 95, 1)
+    assert (field.config["min"], field.config["max"], field.config["step"]) == (
+        41,
+        95,
+        1,
+    )
     with pytest.raises(InvalidData):
         await hass.config_entries.subentries.async_configure(
             result["flow_id"], {"climate_entity": SALUS, "temperature": 21}

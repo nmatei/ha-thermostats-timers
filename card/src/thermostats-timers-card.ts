@@ -230,9 +230,11 @@ class ThermostatsTimersCard extends LitElement {
       <ha-card>
         ${this._config.title ? html`<h1 class="title">${this._config.title}</h1>` : nothing}
         <div class="devices">
-          ${entities.length
-            ? entities.map((id) => this._renderDevice(id))
-            : html`<div class="message">${t.no_devices}</div>`}
+          ${
+            entities.length
+              ? entities.map((id) => this._renderDevice(id))
+              : html`<div class="message">${t.no_devices}</div>`
+          }
         </div>
         ${this._error ? html`<div class="error">${this._error}</div>` : nothing}
       </ha-card>
@@ -277,44 +279,57 @@ class ThermostatsTimersCard extends LitElement {
     // A div, not a button: the set point inside it is a button of its own.
     return html`<div class="device ${running ? 'active' : ''}">
       <div class="who" @click=${() => this._moreInfo(climateId)}>
-        ${attributes.device_icon
-          ? html`<ha-icon .icon=${attributes.device_icon}></ha-icon>`
-          : climate
-            ? html`<ha-state-icon .hass=${hass} .stateObj=${climate}></ha-state-icon>`
-            : html`<ha-icon icon="mdi:thermostat"></ha-icon>`}
+        ${
+          attributes.device_icon
+            ? html`<ha-icon .icon=${attributes.device_icon}></ha-icon>`
+            : climate
+              ? html`<ha-state-icon .hass=${hass} .stateObj=${climate}></ha-state-icon>`
+              : html`<ha-icon icon="mdi:thermostat"></ha-icon>`
+        }
         <span class="names">
           <button class="name">${name}</button>
           <span class="sub">${this._summary(climate, () => this._toggleTune(id, setPoint))}</span>
         </span>
-        ${attributes.last_error
-          ? html`<ha-icon
-              class="warn"
-              icon="mdi:alert-circle-outline"
-              title=${attributes.last_error === 'unavailable' ? t.unavailable : attributes.last_error}
-            ></ha-icon>`
-          : nothing}
+        ${
+          attributes.last_error
+            ? html`<ha-icon
+                class="warn"
+                icon="mdi:alert-circle-outline"
+                title=${attributes.last_error === 'unavailable' ? t.unavailable : attributes.last_error}
+              ></ha-icon>`
+            : nothing
+        }
       </div>
       <div class="side">
-        ${left > 0 || until
-          ? html`<div class="when ${live ? 'live' : ''}">
-              <div class="now">
-                ${left > 0
-                  ? html`<ha-icon class="clock" icon="mdi:timer-outline"></ha-icon>
-                      <span class="left" title=${t.remaining}>${formatRemaining(left)}</span>`
-                  : html`<span class="left until">${until}</span>`}
-              </div>
-              ${until
-                ? html`<div class="event" title=${until}>
-                    <ha-icon icon="mdi:calendar-clock"></ha-icon>
-                    ${attributes.event_summary
-                      ? html`<span>${attributes.event_summary}</span>`
-                      : nothing}
-                  </div>`
-                : nothing}
-            </div>`
-          : nothing}
-        ${left > 0
-          ? html`<button
+        ${
+          left > 0 || until
+            ? html`<div class="when ${live ? 'live' : ''}">
+                <div class="now">
+                  ${
+                    left > 0
+                      ? html`<ha-icon class="clock" icon="mdi:timer-outline"></ha-icon>
+                          <span class="left" title=${t.remaining}>${formatRemaining(left)}</span>`
+                      : html`<span class="left until">${until}</span>`
+                  }
+                </div>
+                ${
+                  until
+                    ? html`<div class="event" title=${until}>
+                        <ha-icon icon="mdi:calendar-clock"></ha-icon>
+                        ${
+                          attributes.event_summary
+                            ? html`<span>${attributes.event_summary}</span>`
+                            : nothing
+                        }
+                      </div>`
+                    : nothing
+                }
+              </div>`
+            : nothing
+        }
+        ${
+          left > 0
+            ? html`<button
                 class="round stop"
                 title=${t.stop}
                 aria-label=${t.stop}
@@ -327,7 +342,8 @@ class ThermostatsTimersCard extends LitElement {
               >
                 <ha-icon icon="mdi:close"></ha-icon>
               </button>`
-          : nothing}
+            : nothing
+        }
         <button
           class="round pick ${open ? 'on' : ''}"
           style="--turn:${turn(left > 0 && attributes.timer_minutes ? attributes.timer_minutes : IDLE_RING)}turn"
@@ -340,82 +356,94 @@ class ThermostatsTimersCard extends LitElement {
           <ha-icon icon="mdi:timer-plus-outline"></ha-icon>
         </button>
       </div>
-      ${open ? html`<div class="hours">
-        ${durations(this._config.durations).map((minutes) => {
-          const label = durationLabel(minutes);
-          const unit = label.unit === 'h' ? t.unit_h : t.unit_min;
-          const on = left > 0 && attributes.timer_minutes === minutes;
-          return html`<button
-            class="hour ${label.unit} ${twice(minutes) ? 'twice' : ''} ${on ? 'on' : ''}"
-            style="--turn:${turn(minutes)}turn"
-            aria-label=${fill(t.start_for, { name, value: label.value, unit })}
-            aria-pressed=${on ? 'true' : 'false'}
-            ?disabled=${busy}
-            @click=${() => this._start(id, minutes)}
-          >
-            <span>${label.value}</span><span class="unit">${unit}</span>
-          </button>`;
-        })}
-      </div>` : nothing}
-      ${this._tune === id
-        ? html`<div class="tune">
-            <button
-              class="round"
-              title=${t.temperature_down}
-              aria-label=${t.temperature_down}
-              @click=${() => (this._tuneValue = this._stepped(this._tuneValue, -1))}
-            >
-              <ha-icon icon="mdi:minus"></ha-icon>
-            </button>
-            <span class="value" aria-live="polite">${this._degrees(this._tuneValue)}</span>
-            <button
-              class="round"
-              title=${t.temperature_up}
-              aria-label=${t.temperature_up}
-              @click=${() => (this._tuneValue = this._stepped(this._tuneValue, 1))}
-            >
-              <ha-icon icon="mdi:plus"></ha-icon>
-            </button>
-            ${sensor.state !== 'idle'
-              ? html`<button
-                  class="btn primary"
-                  title=${t.temperature_now_hint}
+      ${
+        open
+          ? html`<div class="hours">
+              ${durations(this._config.durations).map((minutes) => {
+                const label = durationLabel(minutes);
+                const unit = label.unit === 'h' ? t.unit_h : t.unit_min;
+                const on = left > 0 && attributes.timer_minutes === minutes;
+                return html`<button
+                  class="hour ${label.unit} ${twice(minutes) ? 'twice' : ''} ${on ? 'on' : ''}"
+                  style="--turn:${turn(minutes)}turn"
+                  aria-label=${fill(t.start_for, { name, value: label.value, unit })}
+                  aria-pressed=${on ? 'true' : 'false'}
                   ?disabled=${busy}
-                  @click=${() => this._setTemperature(id, false)}
+                  @click=${() => this._start(id, minutes)}
                 >
-                  ${t.temperature_now}
-                </button>`
-              : nothing}
-            <button
-              class="round save"
-              data-hint=${saveHint}
-              aria-label=${saveHint}
-              ?disabled=${busy}
-              @click=${() => this._setTemperature(id, true)}
-            >
-              <ha-icon icon="mdi:content-save-outline"></ha-icon>
-            </button>
-            ${sensor.state === 'idle'
-              ? html`<button
-                  class="round"
-                  title=${t.temperature_cancel}
-                  aria-label=${t.temperature_cancel}
-                  @click=${() => (this._tune = null)}
-                >
-                  <ha-icon icon="mdi:close"></ha-icon>
-                </button>`
-              : nothing}
-          </div>`
-        : nothing}
-      ${left > 0 && this._confirm === id
-        ? html`<div class="asking">
-            <span class="question">${t.stop_question}</span>
-            <button class="btn danger yes" ?disabled=${busy} @click=${() => this._stop(id)}>
-              ${t.stop_yes}
-            </button>
-            <button class="btn no" @click=${() => (this._confirm = null)}>${t.stop_no}</button>
-          </div>`
-        : nothing}
+                  <span>${label.value}</span><span class="unit">${unit}</span>
+                </button>`;
+              })}
+            </div>`
+          : nothing
+      }
+      ${
+        this._tune === id
+          ? html`<div class="tune">
+              <button
+                class="round"
+                title=${t.temperature_down}
+                aria-label=${t.temperature_down}
+                @click=${() => (this._tuneValue = this._stepped(this._tuneValue, -1))}
+              >
+                <ha-icon icon="mdi:minus"></ha-icon>
+              </button>
+              <span class="value" aria-live="polite">${this._degrees(this._tuneValue)}</span>
+              <button
+                class="round"
+                title=${t.temperature_up}
+                aria-label=${t.temperature_up}
+                @click=${() => (this._tuneValue = this._stepped(this._tuneValue, 1))}
+              >
+                <ha-icon icon="mdi:plus"></ha-icon>
+              </button>
+              ${
+                sensor.state !== 'idle'
+                  ? html`<button
+                      class="btn primary"
+                      title=${t.temperature_now_hint}
+                      ?disabled=${busy}
+                      @click=${() => this._setTemperature(id, false)}
+                    >
+                      ${t.temperature_now}
+                    </button>`
+                  : nothing
+              }
+              <button
+                class="round save"
+                data-hint=${saveHint}
+                aria-label=${saveHint}
+                ?disabled=${busy}
+                @click=${() => this._setTemperature(id, true)}
+              >
+                <ha-icon icon="mdi:content-save-outline"></ha-icon>
+              </button>
+              ${
+                sensor.state === 'idle'
+                  ? html`<button
+                      class="round"
+                      title=${t.temperature_cancel}
+                      aria-label=${t.temperature_cancel}
+                      @click=${() => (this._tune = null)}
+                    >
+                      <ha-icon icon="mdi:close"></ha-icon>
+                    </button>`
+                  : nothing
+              }
+            </div>`
+          : nothing
+      }
+      ${
+        left > 0 && this._confirm === id
+          ? html`<div class="asking">
+              <span class="question">${t.stop_question}</span>
+              <button class="btn danger yes" ?disabled=${busy} @click=${() => this._stop(id)}>
+                ${t.stop_yes}
+              </button>
+              <button class="btn no" @click=${() => (this._confirm = null)}>${t.stop_no}</button>
+            </div>`
+          : nothing
+      }
     </div>`;
   }
 
@@ -439,19 +467,21 @@ class ThermostatsTimersCard extends LitElement {
     const target = this._degrees(climate.attributes.temperature);
     const state = this.hass?.formatEntityState?.(climate) ?? climate.state;
     const t = this._t;
-    return html`${current ? html`<span class="current">${current}</span> ` : nothing}${target
-      ? html`${current ? '→ ' : ''}<button
-            class="target"
-            title=${t.change_temperature}
-            aria-label=${t.change_temperature}
-            @click=${(event: Event) => {
-              event.stopPropagation();
-              tune();
-            }}
-          >
-            ${target}
-          </button>`
-      : nothing}${state ? `${current || target ? ' · ' : ''}${state}` : ''}`;
+    return html`${current ? html`<span class="current">${current}</span> ` : nothing}${
+      target
+        ? html`${current ? '→ ' : ''}<button
+              class="target"
+              title=${t.change_temperature}
+              aria-label=${t.change_temperature}
+              @click=${(event: Event) => {
+                event.stopPropagation();
+                tune();
+              }}
+            >
+              ${target}
+            </button>`
+        : nothing
+    }${state ? `${current || target ? ' · ' : ''}${state}` : ''}`;
   }
 
   private _formatTime(iso: string): string {
@@ -600,7 +630,11 @@ class ThermostatsTimersCard extends LitElement {
       cursor: pointer;
     }
     .hour:hover:not(:disabled) {
-      --fill: color-mix(in srgb, var(--primary-color, #03a9f4) 22%, var(--secondary-background-color, #2a2a2a));
+      --fill: color-mix(
+        in srgb,
+        var(--primary-color, #03a9f4) 22%,
+        var(--secondary-background-color, #2a2a2a)
+      );
     }
     /* Minutes do not fit beside their unit: the unit goes underneath. */
     .hour.min {
@@ -623,7 +657,11 @@ class ThermostatsTimersCard extends LitElement {
       color: var(--text-primary-color, #fff);
     }
     .hour.on:hover:not(:disabled) {
-      --fill: color-mix(in srgb, var(--primary-color, #03a9f4) 80%, var(--primary-text-color, #fff));
+      --fill: color-mix(
+        in srgb,
+        var(--primary-color, #03a9f4) 80%,
+        var(--primary-text-color, #fff)
+      );
     }
     .hour:disabled {
       opacity: 0.45;
@@ -697,7 +735,11 @@ class ThermostatsTimersCard extends LitElement {
       color: var(--primary-color, #03a9f4);
     }
     .pick.on:hover:not(:disabled) {
-      --fill: color-mix(in srgb, var(--primary-color, #03a9f4) 22%, var(--secondary-background-color, #2a2a2a));
+      --fill: color-mix(
+        in srgb,
+        var(--primary-color, #03a9f4) 22%,
+        var(--secondary-background-color, #2a2a2a)
+      );
     }
     /* The temperature row: − value + and what to do with it. */
     .tune {
@@ -763,10 +805,18 @@ class ThermostatsTimersCard extends LitElement {
     }
     /* A filled button lightens under the mouse. */
     .btn.primary:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--primary-color, #03a9f4) 80%, var(--primary-text-color, #fff));
+      background: color-mix(
+        in srgb,
+        var(--primary-color, #03a9f4) 80%,
+        var(--primary-text-color, #fff)
+      );
     }
     .btn.danger:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--error-color, #db4437) 80%, var(--primary-text-color, #fff));
+      background: color-mix(
+        in srgb,
+        var(--error-color, #db4437) 80%,
+        var(--primary-text-color, #fff)
+      );
     }
     /* The question takes a line of its own, so nothing beside it moves. */
     .asking {
@@ -899,7 +949,10 @@ class ThermostatsTimersCardEditor extends LitElement {
   private _changed(event: CustomEvent): void {
     event.stopPropagation();
     const value = event.detail.value as Record<string, any>;
-    const config: CardConfig = { ...value, durations: parseDurations(String(value.durations ?? '')) };
+    const config: CardConfig = {
+      ...value,
+      durations: parseDurations(String(value.durations ?? '')),
+    };
     // Defaults are left out of the saved configuration.
     if (config.durations!.join() === DEFAULT_DURATIONS.join()) delete config.durations;
     if (!config.entities?.length) delete config.entities;
