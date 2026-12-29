@@ -25,6 +25,8 @@ No single verify command exists. Before a change is done: `pytest`, then in `car
 
 `npm run build` writes `custom_components/thermostats_timers/frontend/thermostats-timers-card.js`, which is committed. CI rebuilds it and fails if the committed file differs, so rebuild and commit it with every card change.
 
+Pull requests run the same two workflows through `.github/workflows/pr.yml`, whose job *PR checks result* sums them up.
+
 CI also runs `hassfest` and the HACS validation (`.github/workflows/validate.yml`); neither can be run locally here. They check `manifest.json` key order, `services.yaml` against `translations/`, and the repo's description, topics and brand icon.
 
 ## Layout
