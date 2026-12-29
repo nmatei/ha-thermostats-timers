@@ -9,6 +9,7 @@ import {
   remainingSeconds,
   started,
   stepTemperature,
+  temperatureRange,
   turn,
   working,
   twice,
@@ -189,7 +190,7 @@ class ThermostatsTimersCard extends LitElement {
       return;
     }
     this._tune = id;
-    this._tuneValue = stepTemperature(current, 0);
+    this._tuneValue = this._stepped(current, 0);
   }
 
   private _setTemperature(id: string, save: boolean): void {
@@ -362,7 +363,7 @@ class ThermostatsTimersCard extends LitElement {
               class="round"
               title=${t.temperature_down}
               aria-label=${t.temperature_down}
-              @click=${() => (this._tuneValue = stepTemperature(this._tuneValue, -1))}
+              @click=${() => (this._tuneValue = this._stepped(this._tuneValue, -1))}
             >
               <ha-icon icon="mdi:minus"></ha-icon>
             </button>
@@ -371,7 +372,7 @@ class ThermostatsTimersCard extends LitElement {
               class="round"
               title=${t.temperature_up}
               aria-label=${t.temperature_up}
-              @click=${() => (this._tuneValue = stepTemperature(this._tuneValue, 1))}
+              @click=${() => (this._tuneValue = this._stepped(this._tuneValue, 1))}
             >
               <ha-icon icon="mdi:plus"></ha-icon>
             </button>
@@ -418,9 +419,16 @@ class ThermostatsTimersCard extends LitElement {
     </div>`;
   }
 
+  private get _unit(): string {
+    return this.hass?.config?.unit_system?.temperature ?? '°C';
+  }
+
+  private _stepped(value: number, steps: number): number {
+    return stepTemperature(value, steps, temperatureRange(this._unit));
+  }
+
   private _degrees(value: unknown): string {
-    const unit = this.hass?.config?.unit_system?.temperature ?? '°C';
-    return typeof value === 'number' ? `${Math.round(value * 10) / 10} ${unit}` : '';
+    return typeof value === 'number' ? `${Math.round(value * 10) / 10} ${this._unit}` : '';
   }
 
   /** "20.5 °C → 21 °C · Heating": measured (bold), set point (opens the

@@ -103,3 +103,7 @@ Soluția trebuie să gestioneze evenimentele din calendar și timerele la fel ca
 - README-ul are imagini actuale ale cardului și GIF-uri pentru: pornirea unui timer, schimbarea temperaturii de confort, un eveniment din calendar.
 - README-ul are linkuri către release-uri și downloads, și către Buy Me a Coffee, sus și jos.
 - Un document în `docs/` descrie cum se face un release și ce presupune.
+
+### Fahrenheit (2026-12-29)
+
+- Integrarea și cardul funcționează și pe un Home Assistant care folosește °F: valori implicite, limite, formular, entități, acțiunea `set_temperature` și card.

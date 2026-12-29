@@ -195,7 +195,7 @@
       "fields": {
         "temperature": {
           "name": "Temperature",
-          "description": "The temperature to hold."
+          "description": "The temperature to hold, in the unit Home Assistant uses."
         },
         "save": {
           "name": "Save as comfort temperature",

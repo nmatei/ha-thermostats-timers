@@ -10,6 +10,7 @@ import {
   remainingSeconds,
   started,
   stepTemperature,
+  temperatureRange,
   turn,
   working,
   twice,
@@ -93,11 +94,25 @@ test('without an action, a climate entity works unless it is off or unreachable'
 });
 
 test('a chosen temperature moves in half degrees and stays in range', () => {
-  assert.equal(stepTemperature(21, 1), 21.5);
-  assert.equal(stepTemperature(21, -1), 20.5);
-  assert.equal(stepTemperature(21.3, 0), 21.5);
-  assert.equal(stepTemperature(21.2, 1), 21.5);
-  assert.equal(stepTemperature(35, 1), 35);
-  assert.equal(stepTemperature(5, -1), 5);
-  assert.equal(stepTemperature(NaN, 0), 21);
+  const celsius = temperatureRange('°C');
+  assert.equal(stepTemperature(21, 1, celsius), 21.5);
+  assert.equal(stepTemperature(21, -1, celsius), 20.5);
+  assert.equal(stepTemperature(21.3, 0, celsius), 21.5);
+  assert.equal(stepTemperature(21.2, 1, celsius), 21.5);
+  assert.equal(stepTemperature(35, 1, celsius), 35);
+  assert.equal(stepTemperature(5, -1, celsius), 5);
+  assert.equal(stepTemperature(NaN, 0, celsius), 21);
+});
+
+test('on Fahrenheit a chosen temperature moves in whole degrees, in a Fahrenheit range', () => {
+  const fahrenheit = temperatureRange('°F');
+  assert.equal(stepTemperature(70, 1, fahrenheit), 71);
+  assert.equal(stepTemperature(69.8, 0, fahrenheit), 70);
+  assert.equal(stepTemperature(95, 1, fahrenheit), 95);
+  assert.equal(stepTemperature(41, -1, fahrenheit), 41);
+  assert.equal(stepTemperature(NaN, 0, fahrenheit), 70);
+});
+
+test('without a unit the card counts in Celsius', () => {
+  assert.deepEqual(temperatureRange(undefined), temperatureRange('°C'));
 });

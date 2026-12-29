@@ -40,17 +40,15 @@ from .const import (
     CONF_RECONCILE_MINUTES,
     CONF_TEMPERATURE,
     DEFAULT_RECONCILE_MINUTES,
-    DEFAULT_TEMPERATURE,
     DOMAIN,
     END_ACTIONS,
     END_PRESET,
     END_TURN_OFF,
     MAX_RECONCILE_MINUTES,
-    MAX_TEMPERATURE,
     MIN_RECONCILE_MINUTES,
-    MIN_TEMPERATURE,
     SUBENTRY_DEVICE,
 )
+from .temperature import TemperatureRange, temperature_range
 
 TITLE = "Thermostats Timers"
 
@@ -62,52 +60,55 @@ _ENTRY_SCHEMA = vol.Schema(
     }
 )
 
-_DEVICE_SCHEMA = vol.Schema(
-    {
-        vol.Required(CONF_CLIMATE_ENTITY): selector.EntitySelector(
-            selector.EntitySelectorConfig(domain="climate")
-        ),
-        vol.Optional(CONF_NAME): selector.TextSelector(),
-        vol.Optional(CONF_ICON): selector.IconSelector(),
-        vol.Required(CONF_TEMPERATURE): selector.NumberSelector(
-            selector.NumberSelectorConfig(
-                min=MIN_TEMPERATURE,
-                max=MAX_TEMPERATURE,
-                step=0.5,
-                unit_of_measurement="°C",
-                mode=selector.NumberSelectorMode.BOX,
-            )
-        ),
-        vol.Optional(CONF_KEYWORDS): selector.TextSelector(),
-        vol.Optional(CONF_LEAD_TIME): selector.DurationSelector(
-            selector.DurationSelectorConfig(enable_day=False)
-        ),
-        vol.Optional(CONF_MONTHS): selector.SelectSelector(
-            selector.SelectSelectorConfig(
-                options=ALL_MONTHS,
-                multiple=True,
-                translation_key="months",
-                mode=selector.SelectSelectorMode.DROPDOWN,
-            )
-        ),
-        vol.Optional(CONF_RECONCILE_MINUTES): selector.NumberSelector(
-            selector.NumberSelectorConfig(
-                min=MIN_RECONCILE_MINUTES,
-                max=MAX_RECONCILE_MINUTES,
-                step=1,
-                unit_of_measurement="min",
-                mode=selector.NumberSelectorMode.BOX,
-            )
-        ),
+def _device_schema(temperatures: TemperatureRange) -> vol.Schema:
+    return vol.Schema(
+        {
+            vol.Required(CONF_CLIMATE_ENTITY): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="climate")
+            ),
+            vol.Optional(CONF_NAME): selector.TextSelector(),
+            vol.Optional(CONF_ICON): selector.IconSelector(),
+            vol.Required(CONF_TEMPERATURE): selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=temperatures.minimum,
+                    max=temperatures.maximum,
+                    step=temperatures.step,
+                    unit_of_measurement=temperatures.unit,
+                    mode=selector.NumberSelectorMode.BOX,
+                )
+            ),
+            vol.Optional(CONF_KEYWORDS): selector.TextSelector(),
+            vol.Optional(CONF_LEAD_TIME): selector.DurationSelector(
+                selector.DurationSelectorConfig(enable_day=False)
+            ),
+            vol.Optional(CONF_MONTHS): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=ALL_MONTHS,
+                    multiple=True,
+                    translation_key="months",
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            vol.Optional(CONF_RECONCILE_MINUTES): selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=MIN_RECONCILE_MINUTES,
+                    max=MAX_RECONCILE_MINUTES,
+                    step=1,
+                    unit_of_measurement="min",
+                    mode=selector.NumberSelectorMode.BOX,
+                )
+            ),
+        }
+    )
+
+
+def _device_defaults(temperatures: TemperatureRange) -> dict[str, Any]:
+    return {
+        CONF_TEMPERATURE: temperatures.default,
+        CONF_LEAD_TIME: {"hours": 2, "minutes": 0, "seconds": 0},
+        CONF_MONTHS: ALL_MONTHS,
+        CONF_RECONCILE_MINUTES: DEFAULT_RECONCILE_MINUTES,
     }
-)
-_DEVICE_KEYS = [str(key) for key in _DEVICE_SCHEMA.schema]
-_DEVICE_DEFAULTS = {
-    CONF_TEMPERATURE: DEFAULT_TEMPERATURE,
-    CONF_LEAD_TIME: {"hours": 2, "minutes": 0, "seconds": 0},
-    CONF_MONTHS: ALL_MONTHS,
-    CONF_RECONCILE_MINUTES: DEFAULT_RECONCILE_MINUTES,
-}
 
 
 def _dropdown(options: list[str], translation_key: str | None = None):
@@ -164,7 +165,7 @@ class DeviceSubentryFlow(ConfigSubentryFlow):
     ) -> SubentryFlowResult:
         """Offer to start from the settings of a device already there."""
         devices = self._get_entry().subentries
-        self._device = dict(_DEVICE_DEFAULTS)
+        self._device = _device_defaults(temperature_range(self.hass))
         if not devices:
             return await self.async_step_device()
         if user_input is not None:
@@ -209,11 +210,12 @@ class DeviceSubentryFlow(ConfigSubentryFlow):
     async def _device_step(
         self, step_id: str, user_input: dict[str, Any] | None
     ) -> SubentryFlowResult:
+        schema = _device_schema(temperature_range(self.hass))
         errors: dict[str, str] = {}
         if user_input is not None:
             # A cleared optional field is missing from the input: drop it too.
-            for key in _DEVICE_KEYS:
-                self._device.pop(key, None)
+            for key in schema.schema:
+                self._device.pop(str(key), None)
             self._device.update(user_input)
             if self._climate_taken(user_input[CONF_CLIMATE_ENTITY]):
                 errors[CONF_CLIMATE_ENTITY] = "already_configured"
@@ -221,9 +223,7 @@ class DeviceSubentryFlow(ConfigSubentryFlow):
                 return await self.async_step_modes()
         return self.async_show_form(
             step_id=step_id,
-            data_schema=self.add_suggested_values_to_schema(
-                _DEVICE_SCHEMA, self._device
-            ),
+            data_schema=self.add_suggested_values_to_schema(schema, self._device),
             errors=errors,
         )
 

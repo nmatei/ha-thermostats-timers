@@ -17,9 +17,7 @@ from .const import (
     ATTR_SAVE,
     ATTR_TEMPERATURE_FIELD,
     DOMAIN,
-    MAX_TEMPERATURE,
     MAX_TIMER_MINUTES,
-    MIN_TEMPERATURE,
     SERVICE_CANCEL_TIMER,
     SERVICE_SET_TEMPERATURE,
     SERVICE_START_TIMER,
@@ -27,6 +25,7 @@ from .const import (
 )
 from .controller import TimersController
 from .entity import DeviceEntity
+from .temperature import temperature_range
 
 
 async def async_setup_entry(
@@ -40,6 +39,11 @@ async def async_setup_entry(
             [TimerSensor(controller, device, "timer")],
             config_subentry_id=device.subentry_id,
         )
+
+    def in_range(value: float) -> float:
+        # Read at each call: the action stays registered if the unit changes.
+        temperatures = temperature_range(hass)
+        return vol.Range(min=temperatures.minimum, max=temperatures.maximum)(value)
 
     platform = entity_platform.async_get_current_platform()
     platform.async_register_entity_service(
@@ -57,9 +61,7 @@ async def async_setup_entry(
     platform.async_register_entity_service(
         SERVICE_SET_TEMPERATURE,
         {
-            vol.Required(ATTR_TEMPERATURE_FIELD): vol.All(
-                vol.Coerce(float), vol.Range(min=MIN_TEMPERATURE, max=MAX_TEMPERATURE)
-            ),
+            vol.Required(ATTR_TEMPERATURE_FIELD): vol.All(vol.Coerce(float), in_range),
             vol.Optional(ATTR_SAVE, default=False): bool,
         },
         "async_set_temperature",

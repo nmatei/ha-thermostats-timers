@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "thermostats_timers"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 PLATFORMS = [Platform.SENSOR, Platform.NUMBER, Platform.SWITCH, Platform.TEXT]
 
 CARD_FILENAME = "thermostats-timers-card.js"
@@ -45,9 +45,6 @@ END_PRESET = "preset"
 END_TURN_OFF = "turn_off"
 END_ACTIONS = [END_PRESET, END_TURN_OFF]
 
-DEFAULT_TEMPERATURE = 21.0
-MIN_TEMPERATURE = 5.0
-MAX_TEMPERATURE = 35.0
 # Just under a day: the form's duration field has no days.
 MAX_LEAD_MINUTES = 23 * 60 + 55
 ALL_MONTHS = [str(month) for month in range(1, 13)]

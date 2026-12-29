@@ -67,16 +67,25 @@ export function working(state: string | undefined, hvacAction: unknown): boolean
   return state !== undefined && !['off', 'unavailable', 'unknown'].includes(state);
 }
 
-/** The range and step of a temperature chosen on the card, as in `const.py`. */
-export const TEMPERATURE_MIN = 5;
-export const TEMPERATURE_MAX = 35;
-export const TEMPERATURE_STEP = 0.5;
+export interface TemperatureRange {
+  min: number;
+  max: number;
+  step: number;
+  fallback: number;
+}
 
-/** `value` moved by `steps` half degrees, on the half-degree grid, kept in range. */
-export function stepTemperature(value: number, steps: number): number {
-  const base = Number.isFinite(value) ? value : 21;
-  const next = Math.round(base / TEMPERATURE_STEP + steps) * TEMPERATURE_STEP;
-  return Math.min(TEMPERATURE_MAX, Math.max(TEMPERATURE_MIN, next));
+/** What can be chosen on the card in the unit Home Assistant uses, as in `temperature.py`. */
+export function temperatureRange(unit: string | undefined): TemperatureRange {
+  return unit === '°F'
+    ? { min: 41, max: 95, step: 1, fallback: 70 }
+    : { min: 5, max: 35, step: 0.5, fallback: 21 };
+}
+
+/** `value` moved by `steps` steps of the range, on its grid, kept inside it. */
+export function stepTemperature(value: number, steps: number, range: TemperatureRange): number {
+  const base = Number.isFinite(value) ? value : range.fallback;
+  const next = Math.round(base / range.step + steps) * range.step;
+  return Math.min(range.max, Math.max(range.min, next));
 }
 
 /** 3725 → "1:02:05", 125 → "2:05". */
