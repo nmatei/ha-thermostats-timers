@@ -107,9 +107,7 @@ def current_event(
         for event in events
         if event.start - lead <= now < event.end and matches(event, keywords)
     ]
-    return max(
-        running, key=lambda event: (event.start <= now, event.end), default=None
-    )
+    return max(running, key=lambda event: (event.start <= now, event.end), default=None)
 
 
 def next_change(

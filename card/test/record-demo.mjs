@@ -40,7 +40,9 @@ async function open(query, height, time = '17:00') {
   });
   const page = await context.newPage();
   await page.clock.install({ time: new Date(`2027-01-15T${time}:00Z`) });
-  await page.goto(`http://127.0.0.1:${server.address().port}/card/test/test-page.html?demo&lang=en-GB&${query}`);
+  await page.goto(
+    `http://127.0.0.1:${server.address().port}/card/test/test-page.html?demo&lang=en-GB&${query}`,
+  );
   await page.waitForSelector('body[data-ready]', { state: 'attached' });
   await page.addStyleTag({
     content: `.bar, #log { display: none !important } body { padding: 12px }
@@ -81,10 +83,13 @@ class Recorder {
   async place({ x, y }) {
     this.mouse = { x, y };
     await this.page.mouse.move(x, y);
-    await this.page.evaluate(([x, y]) => {
-      // The arrow's tip is a little inside its drawing.
-      document.getElementById('cursor').style.transform = `translate(${x - 4.5}px, ${y - 2}px)`;
-    }, [x, y]);
+    await this.page.evaluate(
+      ([x, y]) => {
+        // The arrow's tip is a little inside its drawing.
+        document.getElementById('cursor').style.transform = `translate(${x - 4.5}px, ${y - 2}px)`;
+      },
+      [x, y],
+    );
   }
 
   async frame(seconds) {
@@ -113,7 +118,10 @@ class Recorder {
     const to = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     for (let i = 1; i <= 10; i++) {
       const eased = (1 - Math.cos((Math.PI * i) / 10)) / 2;
-      await this.place({ x: from.x + (to.x - from.x) * eased, y: from.y + (to.y - from.y) * eased });
+      await this.place({
+        x: from.x + (to.x - from.x) * eased,
+        y: from.y + (to.y - from.y) * eased,
+      });
       await this.frame(0.05);
     }
     await this.settle(100);
@@ -127,7 +135,10 @@ class Recorder {
 
   async press() {
     const down = (on) =>
-      this.page.evaluate((on) => document.getElementById('cursor').classList.toggle('down', on), on);
+      this.page.evaluate(
+        (on) => document.getElementById('cursor').classList.toggle('down', on),
+        on,
+      );
     await down(true);
     await this.frame(0.12);
     await this.page.mouse.down();
@@ -144,9 +155,22 @@ class Recorder {
     list.push(`file '${this.frames.at(-1).path}'`);
     writeFileSync(join(this.dir, 'list.txt'), list.join('\n'));
     execFileSync('ffmpeg', [
-      '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(this.dir, 'list.txt'),
-      '-vf', 'split[a][b];[a]palettegen=max_colors=128:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
-      '-fps_mode', 'vfr', '-loop', '0', join(OUT, name),
+      '-v',
+      'error',
+      '-y',
+      '-f',
+      'concat',
+      '-safe',
+      '0',
+      '-i',
+      join(this.dir, 'list.txt'),
+      '-vf',
+      'split[a][b];[a]palettegen=max_colors=128:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
+      '-fps_mode',
+      'vfr',
+      '-loop',
+      '0',
+      join(OUT, name),
     ]);
     rmSync(this.dir, { recursive: true });
   }

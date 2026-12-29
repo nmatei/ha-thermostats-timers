@@ -20,7 +20,12 @@ from homeassistant.const import (
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
 )
-from homeassistant.core import CALLBACK_TYPE, Event as HassEvent, HomeAssistant, callback
+from homeassistant.core import (
+    CALLBACK_TYPE,
+    Event as HassEvent,
+    HomeAssistant,
+    callback,
+)
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.event import (
     async_track_point_in_utc_time,
@@ -186,7 +191,10 @@ class TimersController:
         self.signature = config_signature(entry)
         self.devices: dict[str, Device] = {
             subentry_id: Device(
-                subentry_id, subentry.title, dict(subentry.data), temperature_range(hass)
+                subentry_id,
+                subentry.title,
+                dict(subentry.data),
+                temperature_range(hass),
             )
             for subentry_id, subentry in entry.subentries.items()
             if subentry.subentry_type == SUBENTRY_DEVICE
@@ -480,7 +488,10 @@ class TimersController:
         state = self._ready_state(device)
         if state is None:
             return False
-        if device.preset_mode and state.attributes.get("preset_mode") != device.preset_mode:
+        if (
+            device.preset_mode
+            and state.attributes.get("preset_mode") != device.preset_mode
+        ):
             return True
         if device.hvac_mode and state.state != device.hvac_mode:
             return True
@@ -507,7 +518,9 @@ class TimersController:
             return False
         try:
             if device.preset_mode:
-                await self._call(device, "set_preset_mode", preset_mode=device.preset_mode)
+                await self._call(
+                    device, "set_preset_mode", preset_mode=device.preset_mode
+                )
             if state.state == STATE_OFF and (
                 device.hvac_mode or device.end_action == END_TURN_OFF
             ):
@@ -517,7 +530,9 @@ class TimersController:
                 data["hvac_mode"] = device.hvac_mode
             await self._call(device, "set_temperature", **data)
         except (HomeAssistantError, vol.Invalid) as err:
-            _LOGGER.warning("%s: could not apply comfort settings: %s", device.name, err)
+            _LOGGER.warning(
+                "%s: could not apply comfort settings: %s", device.name, err
+            )
             device.last_error = str(err)
             return False
         device.last_error = None
@@ -529,7 +544,9 @@ class TimersController:
             return False
         try:
             if device.end_action == END_PRESET and device.end_preset:
-                await self._call(device, "set_preset_mode", preset_mode=device.end_preset)
+                await self._call(
+                    device, "set_preset_mode", preset_mode=device.end_preset
+                )
             else:
                 await self._call(device, "turn_off")
         except (HomeAssistantError, vol.Invalid) as err:

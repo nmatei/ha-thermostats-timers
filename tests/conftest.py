@@ -151,7 +151,10 @@ async def setup_entry(
             {
                 "data": device,
                 "subentry_type": SUBENTRY_DEVICE,
-                "title": device["climate_entity"].split(".")[1].replace("_", " ").title(),
+                "title": device["climate_entity"]
+                .split(".")[1]
+                .replace("_", " ")
+                .title(),
                 "unique_id": device["climate_entity"],
             }
             for device in devices

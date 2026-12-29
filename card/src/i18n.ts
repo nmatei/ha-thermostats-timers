@@ -33,7 +33,8 @@ interface Strings {
 
 const en: Strings = {
   card_name: 'Thermostats Timers',
-  card_description: 'Run each thermostat or air conditioner at its comfort temperature for a while.',
+  card_description:
+    'Run each thermostat or air conditioner at its comfort temperature for a while.',
   default_title: 'Timers',
   unit_h: 'h',
   unit_min: 'min',

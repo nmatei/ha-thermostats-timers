@@ -104,5 +104,7 @@ class TimerSensor(DeviceEntity, SensorEntity):
     async def async_cancel_timer(self) -> None:
         await self.controller.async_cancel_timer(self.device)
 
-    async def async_set_temperature(self, temperature: float, save: bool = False) -> None:
+    async def async_set_temperature(
+        self, temperature: float, save: bool = False
+    ) -> None:
         await self.controller.async_set_temperature(self.device, temperature, save)

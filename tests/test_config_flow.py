@@ -38,9 +38,7 @@ async def start_adding(hass: HomeAssistant, entry, copy_from: str | None = None)
 
 async def add_device(hass: HomeAssistant, entry, form: dict):
     result = await start_adding(hass, entry)
-    return await hass.config_entries.subentries.async_configure(
-        result["flow_id"], form
-    )
+    return await hass.config_entries.subentries.async_configure(result["flow_id"], form)
 
 
 def suggested(result) -> dict:

@@ -46,7 +46,9 @@ def test_keyword_matches_title_location_or_description():
     assert matches(event(18, 20, location="Albinuțe, Sala Mare"), keywords)
     assert matches(event(18, 20, summary="Grupa ALBINUTE"), keywords)
     assert matches(event(18, 20, description="la albinuţe"), keywords)
-    assert not matches(event(18, 20, summary="Repetiții", location="Sanctuar"), keywords)
+    assert not matches(
+        event(18, 20, summary="Repetiții", location="Sanctuar"), keywords
+    )
 
 
 def test_event_counts_from_the_lead_time_before_it_until_it_ends():
@@ -78,9 +80,9 @@ def test_next_change_is_the_nearest_start_or_end_of_a_matching_event():
     ]
     keywords = ("albinute",)
     assert next_change(events, keywords, TWO_HOURS, NOON) == NOON + timedelta(hours=1)
-    assert next_change(events, keywords, TWO_HOURS, NOON + TWO_HOURS) == NOON + timedelta(
-        hours=5
-    )
+    assert next_change(
+        events, keywords, TWO_HOURS, NOON + TWO_HOURS
+    ) == NOON + timedelta(hours=5)
     assert next_change(events, keywords, TWO_HOURS, NOON + timedelta(hours=6)) is None
 
 

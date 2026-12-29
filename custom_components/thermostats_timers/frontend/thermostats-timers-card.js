@@ -16,22 +16,22 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
           <span class="sub">${this._summary(o,()=>this._toggleTune(t,v))}</span>
         </span>
         ${s.last_error?I`<ha-icon
-              class="warn"
-              icon="mdi:alert-circle-outline"
-              title=${"unavailable"===s.last_error?i.unavailable:s.last_error}
-            ></ha-icon>`:B}
+                class="warn"
+                icon="mdi:alert-circle-outline"
+                title=${"unavailable"===s.last_error?i.unavailable:s.last_error}
+              ></ha-icon>`:B}
       </div>
       <div class="side">
         ${l>0||d?I`<div class="when ${u?"live":""}">
-              <div class="now">
-                ${l>0?I`<ha-icon class="clock" icon="mdi:timer-outline"></ha-icon>
-                      <span class="left" title=${i.remaining}>${function(t){const e=t=>String(t).padStart(2,"0"),i=Math.floor(t/3600),r=Math.floor(t%3600/60),s=t%60;return i?`${i}:${e(r)}:${e(s)}`:`${r}:${e(s)}`}(l)}</span>`:I`<span class="left until">${d}</span>`}
-              </div>
-              ${d?I`<div class="event" title=${d}>
-                    <ha-icon icon="mdi:calendar-clock"></ha-icon>
-                    ${s.event_summary?I`<span>${s.event_summary}</span>`:B}
-                  </div>`:B}
-            </div>`:B}
+                <div class="now">
+                  ${l>0?I`<ha-icon class="clock" icon="mdi:timer-outline"></ha-icon>
+                          <span class="left" title=${i.remaining}>${function(t){const e=t=>String(t).padStart(2,"0"),i=Math.floor(t/3600),r=Math.floor(t%3600/60),s=t%60;return i?`${i}:${e(r)}:${e(s)}`:`${r}:${e(s)}`}(l)}</span>`:I`<span class="left until">${d}</span>`}
+                </div>
+                ${d?I`<div class="event" title=${d}>
+                        <ha-icon icon="mdi:calendar-clock"></ha-icon>
+                        ${s.event_summary?I`<span>${s.event_summary}</span>`:B}
+                      </div>`:B}
+              </div>`:B}
         ${l>0?I`<button
                 class="round stop"
                 title=${i.stop}
@@ -54,76 +54,76 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
         </button>
       </div>
       ${h?I`<div class="hours">
-        ${ut(this._config.durations).map(e=>{const r=function(t){if(t>=60&&t%30==0){const e=Math.floor(t/60);return{value:t%60?`${e}½`:String(e),unit:"h"}}return{value:String(t),unit:"min"}}(e),n="h"===r.unit?i.unit_h:i.unit_min,o=l>0&&s.timer_minutes===e;return I`<button
-            class="hour ${r.unit} ${function(t){return t>720}(e)?"twice":""} ${o?"on":""}"
-            style="--turn:${pt(e)}turn"
-            aria-label=${ht(i.start_for,{name:a,value:r.value,unit:n})}
-            aria-pressed=${o?"true":"false"}
-            ?disabled=${c}
-            @click=${()=>this._start(t,e)}
-          >
-            <span>${r.value}</span><span class="unit">${n}</span>
-          </button>`})}
-      </div>`:B}
-      ${this._tune===t?I`<div class="tune">
-            <button
-              class="round"
-              title=${i.temperature_down}
-              aria-label=${i.temperature_down}
-              @click=${()=>this._tuneValue=this._stepped(this._tuneValue,-1)}
-            >
-              <ha-icon icon="mdi:minus"></ha-icon>
-            </button>
-            <span class="value" aria-live="polite">${this._degrees(this._tuneValue)}</span>
-            <button
-              class="round"
-              title=${i.temperature_up}
-              aria-label=${i.temperature_up}
-              @click=${()=>this._tuneValue=this._stepped(this._tuneValue,1)}
-            >
-              <ha-icon icon="mdi:plus"></ha-icon>
-            </button>
-            ${"idle"!==r.state?I`<button
-                  class="btn primary"
-                  title=${i.temperature_now_hint}
+              ${ut(this._config.durations).map(e=>{const r=function(t){if(t>=60&&t%30==0){const e=Math.floor(t/60);return{value:t%60?`${e}½`:String(e),unit:"h"}}return{value:String(t),unit:"min"}}(e),n="h"===r.unit?i.unit_h:i.unit_min,o=l>0&&s.timer_minutes===e;return I`<button
+                  class="hour ${r.unit} ${function(t){return t>720}(e)?"twice":""} ${o?"on":""}"
+                  style="--turn:${pt(e)}turn"
+                  aria-label=${ht(i.start_for,{name:a,value:r.value,unit:n})}
+                  aria-pressed=${o?"true":"false"}
                   ?disabled=${c}
-                  @click=${()=>this._setTemperature(t,!1)}
+                  @click=${()=>this._start(t,e)}
                 >
-                  ${i.temperature_now}
-                </button>`:B}
-            <button
-              class="round save"
-              data-hint=${f}
-              aria-label=${f}
-              ?disabled=${c}
-              @click=${()=>this._setTemperature(t,!0)}
-            >
-              <ha-icon icon="mdi:content-save-outline"></ha-icon>
-            </button>
-            ${"idle"===r.state?I`<button
-                  class="round"
-                  title=${i.temperature_cancel}
-                  aria-label=${i.temperature_cancel}
-                  @click=${()=>this._tune=null}
-                >
-                  <ha-icon icon="mdi:close"></ha-icon>
-                </button>`:B}
-          </div>`:B}
+                  <span>${r.value}</span><span class="unit">${n}</span>
+                </button>`})}
+            </div>`:B}
+      ${this._tune===t?I`<div class="tune">
+              <button
+                class="round"
+                title=${i.temperature_down}
+                aria-label=${i.temperature_down}
+                @click=${()=>this._tuneValue=this._stepped(this._tuneValue,-1)}
+              >
+                <ha-icon icon="mdi:minus"></ha-icon>
+              </button>
+              <span class="value" aria-live="polite">${this._degrees(this._tuneValue)}</span>
+              <button
+                class="round"
+                title=${i.temperature_up}
+                aria-label=${i.temperature_up}
+                @click=${()=>this._tuneValue=this._stepped(this._tuneValue,1)}
+              >
+                <ha-icon icon="mdi:plus"></ha-icon>
+              </button>
+              ${"idle"!==r.state?I`<button
+                      class="btn primary"
+                      title=${i.temperature_now_hint}
+                      ?disabled=${c}
+                      @click=${()=>this._setTemperature(t,!1)}
+                    >
+                      ${i.temperature_now}
+                    </button>`:B}
+              <button
+                class="round save"
+                data-hint=${f}
+                aria-label=${f}
+                ?disabled=${c}
+                @click=${()=>this._setTemperature(t,!0)}
+              >
+                <ha-icon icon="mdi:content-save-outline"></ha-icon>
+              </button>
+              ${"idle"===r.state?I`<button
+                      class="round"
+                      title=${i.temperature_cancel}
+                      aria-label=${i.temperature_cancel}
+                      @click=${()=>this._tune=null}
+                    >
+                      <ha-icon icon="mdi:close"></ha-icon>
+                    </button>`:B}
+            </div>`:B}
       ${l>0&&this._confirm===t?I`<div class="asking">
-            <span class="question">${i.stop_question}</span>
-            <button class="btn danger yes" ?disabled=${c} @click=${()=>this._stop(t)}>
-              ${i.stop_yes}
-            </button>
-            <button class="btn no" @click=${()=>this._confirm=null}>${i.stop_no}</button>
-          </div>`:B}
+              <span class="question">${i.stop_question}</span>
+              <button class="btn danger yes" ?disabled=${c} @click=${()=>this._stop(t)}>
+                ${i.stop_yes}
+              </button>
+              <button class="btn no" @click=${()=>this._confirm=null}>${i.stop_no}</button>
+            </div>`:B}
     </div>`}get _unit(){return this.hass?.config?.unit_system?.temperature??"°C"}_stepped(t,e){return function(t,e,i){const r=Number.isFinite(t)?t:i.fallback,s=Math.round(r/i.step+e)*i.step;return Math.min(i.max,Math.max(i.min,s))}(t,e,"°F"===this._unit?{min:41,max:95,step:1,fallback:70}:{min:5,max:35,step:.5,fallback:21})}_degrees(t){return"number"==typeof t?`${Math.round(10*t)/10} ${this._unit}`:""}_summary(t,e){if(!t)return B;const i=this._degrees(t.attributes.current_temperature),r=this._degrees(t.attributes.temperature),s=this.hass?.formatEntityState?.(t)??t.state,n=this._t;return I`${i?I`<span class="current">${i}</span> `:B}${r?I`${i?"→ ":""}<button
-            class="target"
-            title=${n.change_temperature}
-            aria-label=${n.change_temperature}
-            @click=${t=>{t.stopPropagation(),e()}}
-          >
-            ${r}
-          </button>`:B}${s?`${i||r?" · ":""}${s}`:""}`}_formatTime(t){const e=new Date(t);if(Number.isNaN(e.getTime()))return t;const i=this.hass?.locale?.language??this.hass?.language;return e.toLocaleTimeString(i,{hour:"2-digit",minute:"2-digit"})}}vt.properties={hass:{attribute:!1},_config:{state:!0},_now:{state:!0},_confirm:{state:!0},_open:{state:!0},_busy:{state:!0},_tune:{state:!0},_tuneValue:{state:!0},_error:{state:!0}},vt.styles=((t,...e)=>{const r=1===t.length?t[0]:e.reduce((e,i,r)=>e+(t=>{if(!0===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+t[r+1],t[0]);return new s(r,t,i)})`
+              class="target"
+              title=${n.change_temperature}
+              aria-label=${n.change_temperature}
+              @click=${t=>{t.stopPropagation(),e()}}
+            >
+              ${r}
+            </button>`:B}${s?`${i||r?" · ":""}${s}`:""}`}_formatTime(t){const e=new Date(t);if(Number.isNaN(e.getTime()))return t;const i=this.hass?.locale?.language??this.hass?.language;return e.toLocaleTimeString(i,{hour:"2-digit",minute:"2-digit"})}}vt.properties={hass:{attribute:!1},_config:{state:!0},_now:{state:!0},_confirm:{state:!0},_open:{state:!0},_busy:{state:!0},_tune:{state:!0},_tuneValue:{state:!0},_error:{state:!0}},vt.styles=((t,...e)=>{const r=1===t.length?t[0]:e.reduce((e,i,r)=>e+(t=>{if(!0===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+t[r+1],t[0]);return new s(r,t,i)})`
     :host {
       display: block;
     }
@@ -262,7 +262,11 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
       cursor: pointer;
     }
     .hour:hover:not(:disabled) {
-      --fill: color-mix(in srgb, var(--primary-color, #03a9f4) 22%, var(--secondary-background-color, #2a2a2a));
+      --fill: color-mix(
+        in srgb,
+        var(--primary-color, #03a9f4) 22%,
+        var(--secondary-background-color, #2a2a2a)
+      );
     }
     /* Minutes do not fit beside their unit: the unit goes underneath. */
     .hour.min {
@@ -285,7 +289,11 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
       color: var(--text-primary-color, #fff);
     }
     .hour.on:hover:not(:disabled) {
-      --fill: color-mix(in srgb, var(--primary-color, #03a9f4) 80%, var(--primary-text-color, #fff));
+      --fill: color-mix(
+        in srgb,
+        var(--primary-color, #03a9f4) 80%,
+        var(--primary-text-color, #fff)
+      );
     }
     .hour:disabled {
       opacity: 0.45;
@@ -359,7 +367,11 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
       color: var(--primary-color, #03a9f4);
     }
     .pick.on:hover:not(:disabled) {
-      --fill: color-mix(in srgb, var(--primary-color, #03a9f4) 22%, var(--secondary-background-color, #2a2a2a));
+      --fill: color-mix(
+        in srgb,
+        var(--primary-color, #03a9f4) 22%,
+        var(--secondary-background-color, #2a2a2a)
+      );
     }
     /* The temperature row: − value + and what to do with it. */
     .tune {
@@ -425,10 +437,18 @@ const t=globalThis,e=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow
     }
     /* A filled button lightens under the mouse. */
     .btn.primary:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--primary-color, #03a9f4) 80%, var(--primary-text-color, #fff));
+      background: color-mix(
+        in srgb,
+        var(--primary-color, #03a9f4) 80%,
+        var(--primary-text-color, #fff)
+      );
     }
     .btn.danger:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--error-color, #db4437) 80%, var(--primary-text-color, #fff));
+      background: color-mix(
+        in srgb,
+        var(--error-color, #db4437) 80%,
+        var(--primary-text-color, #fff)
+      );
     }
     /* The question takes a line of its own, so nothing beside it moves. */
     .asking {

@@ -60,6 +60,7 @@ _ENTRY_SCHEMA = vol.Schema(
     }
 )
 
+
 def _device_schema(temperatures: TemperatureRange) -> vol.Schema:
     return vol.Schema(
         {
