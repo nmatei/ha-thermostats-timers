@@ -112,3 +112,9 @@ Soluția trebuie să gestioneze evenimentele din calendar și timerele la fel ca
 
 - Pe fiecare pull request rulează testele și validările, cu un singur rezultat final (`pr.yml`).
 - Codul are formatare automată, cu uneltele uzuale pentru integrări Home Assistant, și o verificare a ei în CI.
+
+### Imaginile din README ca în Home Assistant (2026-12-30)
+
+- Icon-ul dispozitivului e galben doar cât căldura rulează chiar acum; altfel e albastru simplu, inclusiv când temperatura dorită e deja atinsă în timpul unui timer sau eveniment.
+- Imaginile generate pentru README arată ca un card real din Home Assistant, în tema închisă și în cea deschisă.
+- `docs/releasing.md` explică cum se rulează scriptul care generează imaginile.

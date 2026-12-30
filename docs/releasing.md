@@ -9,7 +9,16 @@ Pushing a tag `vX.Y.Z` is what publishes a version. Everything after the tag is 
    - `custom_components/thermostats_timers/manifest.json`
    - `custom_components/thermostats_timers/const.py` (`VERSION`)
    - `card/package.json` and `card/package-lock.json`: `cd card && npm version X.Y.Z --no-git-tag-version` sets both
-3. **If the card's look changed**, remake the README's pictures with `card/test/record-demo.mjs`.
+3. **If the card's look changed**, remake the README's pictures (`docs/examples/`). This needs Chrome and ffmpeg (`brew install ffmpeg`):
+
+   ```sh
+   cd card
+   npm run build
+   npm install --no-save playwright-core
+   node test/record-demo.mjs
+   ```
+
+   The build comes first because the script records the built card. `playwright-core` is not a dependency of the card, and `npm ci` removes it, so install it again when it is missing. The script overwrites all five files: look at them, then commit them with the card change.
 4. **Check and build:**
 
    ```sh
