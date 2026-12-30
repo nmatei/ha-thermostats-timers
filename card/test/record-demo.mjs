@@ -47,11 +47,11 @@ async function open(query, height, time = '17:00') {
   await page.addStyleTag({
     content: `.bar, #log { display: none !important } body { padding: 12px }
       #cursor { position: fixed; z-index: 9; left: 0; top: 0; width: 22px; pointer-events: none }
-      #cursor.down { filter: drop-shadow(0 0 6px #03a9f4) }
+      #cursor.down { filter: drop-shadow(0 0 6px var(--primary-color)) }
       #day { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px;
         border: 1px solid var(--divider-color); background: var(--card-background-color) }
       #day .clock { font-size: 1.7em; font-weight: 600; font-variant-numeric: tabular-nums }
-      #day .entry { padding-left: 10px; border-left: 4px solid #03a9f4; line-height: 1.35 }
+      #day .entry { padding-left: 10px; border-left: 4px solid var(--primary-color); line-height: 1.35 }
       #day .entry small { color: var(--secondary-text-color) }
       #day .note { margin-left: auto; max-width: 170px; text-align: right; font-size: .9em;
         color: var(--secondary-text-color) }`,

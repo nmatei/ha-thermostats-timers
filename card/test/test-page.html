@@ -5,24 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Thermostats Timers card – test page</title>
     <style>
+      /* The colours of Home Assistant's default theme, so that pictures match it. */
       :root {
-        --card-background-color: #1c1c1e;
-        --primary-text-color: #e6e6e6;
-        --secondary-text-color: #9a9a9f;
-        --divider-color: #3a3a3d;
+        --card-background-color: #1c1c1c;
+        --primary-text-color: #e1e1e1;
+        --secondary-text-color: #9b9b9b;
+        --divider-color: #343434;
         --secondary-background-color: #2a2a2d;
-        --primary-color: #03a9f4;
+        --primary-color: #009ac7;
+        --state-icon-color: #44739e;
+        --state-active-color: #ffc107;
         --text-primary-color: #fff;
         --error-color: #ef5350;
         --page: #111;
       }
       :root[data-theme='light'] {
         --card-background-color: #fff;
-        --primary-text-color: #1f1f1f;
-        --secondary-text-color: #6b6b70;
-        --divider-color: #dcdce0;
+        --primary-text-color: #141414;
+        --secondary-text-color: #5e5e5e;
+        --divider-color: #e0e0e0;
         --secondary-background-color: #f1f1f4;
-        --page: #f4f4f6;
+        --page: #fafafa;
       }
       body {
         margin: 0;
@@ -142,16 +145,16 @@
         ? []
         : params.has('demo')
         ? [
-            { key: 'bedroom', name: 'Bedroom', icon: 'mdi:bed', state: 'heat', action: 'Idle', current: 19.5, target: 17 },
-            { key: 'kitchen_ac', name: 'Kitchen AC', icon: 'mdi:air-conditioner', state: 'off', action: 'Off', current: 18.7, target: 22 },
-            { key: 'living_room', name: 'Living room', icon: 'mdi:sofa', state: 'heat', action: 'Idle', current: 19, target: 17 },
-            { key: 'office', name: 'Office', icon: 'mdi:desk', state: 'heat', action: 'Idle', current: 18.5, target: 16 },
+            { key: 'bedroom', name: 'Bedroom', icon: 'mdi:bed', state: 'auto', action: 'idle', current: 21.5, target: 17 },
+            { key: 'kitchen_ac', name: 'Kitchen AC', icon: 'mdi:air-conditioner', state: 'off', action: 'off', current: 18.7, target: 22 },
+            { key: 'living_room', name: 'Living room', icon: 'mdi:sofa', state: 'auto', action: 'idle', current: 19, target: 17 },
+            { key: 'office', name: 'Office', icon: 'mdi:desk', state: 'auto', action: 'idle', current: 18.5, target: 16 },
           ]
         : [
-            { key: 'sanctuar', name: 'Sanctuar', icon: 'mdi:church', state: 'heat', action: 'Idle', current: 20, target: 16 },
-            { key: 'albinute', name: 'Albinuțe', icon: 'mdi:bee', state: 'heat', action: 'Idle', current: 20.5, target: 17 },
-            { key: 'sala_mare', name: 'Parter Sala Mare', icon: 'mdi:silverware-fork-knife', state: 'heat', action: 'Heating', current: 21, target: 17 },
-            { key: 'ac_kitchen', name: 'AC Kitchen', icon: 'mdi:air-conditioner', state: 'off', action: 'Off', current: 18.7, target: 22 },
+            { key: 'sanctuar', name: 'Sanctuar', icon: 'mdi:church', state: 'auto', action: 'idle', current: 20, target: 16 },
+            { key: 'albinute', name: 'Albinuțe', icon: 'mdi:bee', state: 'auto', action: 'idle', current: 20.5, target: 17 },
+            { key: 'sala_mare', name: 'Parter Sala Mare', icon: 'mdi:silverware-fork-knife', state: 'auto', action: 'heating', current: 21, target: 17 },
+            { key: 'ac_kitchen', name: 'AC Kitchen', icon: 'mdi:air-conditioner', state: 'off', action: 'off', current: 18.7, target: 22 },
           ];
       const timers = {}; // key -> { ends_at, minutes }
       const overrides = {}; // key -> temperature chosen for now
@@ -201,15 +204,17 @@
           const event = events[device.key];
           const target = timer || event ? (overrides[device.key] ?? comfort) : device.target;
           // Like a real thermostat: held above the measured temperature, it heats.
-          const heats = heating.has(device.key) || ((timer || event) && device.current < target);
+          const held = Boolean(timer || event);
+          const heats = heating.has(device.key) || (held && device.current < target);
+          // The state is the mode, shown as text; only hvac_action says whether it heats.
+          const mode = held || (heats && device.state === 'off') ? 'heat' : device.state;
           const sensor = `sensor.${device.key}_timer`;
           states[`climate.${device.key}`] = {
-            state: heats ? 'heat' : device.state,
+            state: mode,
             attributes: {
               friendly_name: device.name,
               icon: device.icon,
-              action: heats ? 'Heating' : device.action,
-              hvac_action: heats ? 'heating' : device.action.toLowerCase(),
+              hvac_action: heats ? 'heating' : held ? 'idle' : device.action,
               current_temperature: device.current,
               temperature: target,
             },
@@ -239,7 +244,7 @@
           states,
           entities,
           devices,
-          formatEntityState: (stateObj) => stateObj.attributes.action,
+          formatEntityState: ({ state }) => state[0].toUpperCase() + state.slice(1),
           async callService(domain, service, data, target) {
             document.getElementById('log').textContent =
               `${domain}.${service}\n` + JSON.stringify({ data, target }, null, 2);
