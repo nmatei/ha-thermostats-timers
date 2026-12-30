@@ -51,13 +51,6 @@ git push origin vX.Y.Z
 
 - **The published version is broken:** publish a fix as the next `Z`. Do not move a published tag; those who installed it would not get the change.
 
-## Being listed in the Marketplace
+## The Marketplace listing
 
-Anyone can install the integration from its link without this. To be found by search, it must be added once to the default list:
-
-1. There is at least one release, and *Validate* passes.
-2. From the owner's own account (`nmatei`), fork [`hacs/default`](https://github.com/hacs/default) and make a branch from `master`.
-3. Add `nmatei/ha-thermostats-timers` to the file `integration`, in alphabetical order.
-4. Open a pull request and fill in its whole template.
-
-A person reviews it, and [HACS says](https://hacs.xyz/docs/publish/include) that this takes months. Later versions need no pull request.
+The integration is in the Marketplace's default list since 30 December 2026 ([hacs/default#17431](https://github.com/hacs/default/pull/17431)). New versions need no pull request there: publishing the release is enough.
