@@ -43,15 +43,21 @@ One calendar is chosen for the integration. Each device has keywords. An event c
 
 A device turns on its **lead time** before the event starts and returns when the event ends. Give underfloor heating hours and an air conditioner minutes. You can limit the calendar to some months of the year per device, and switch it off per device. All-day events are ignored.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 Requires Home Assistant 2026.11 or newer.
+
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=nmatei&repository=ha-thermostats-timers&category=integration)
+
+Press the button, or find it yourself:
 
 1. Open **Settings → Marketplace**.
 2. Search for **Thermostats Timers**.
 3. Install it and restart Home Assistant.
 
 To install manually instead, copy the `custom_components/thermostats_timers` folder into the `custom_components` folder of your Home Assistant configuration and restart.
+<!-- ha-marketplace:exclude-end -->
 
 ## Setup
 
