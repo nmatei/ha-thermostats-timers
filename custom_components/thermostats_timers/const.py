@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "thermostats_timers"
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 PLATFORMS = [Platform.SENSOR, Platform.NUMBER, Platform.SWITCH, Platform.TEXT]
 
 CARD_FILENAME = "thermostats-timers-card.js"
