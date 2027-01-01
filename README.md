@@ -80,7 +80,7 @@ Temperatures are in the unit Home Assistant uses, °C or °F. If you change that
 | Preset while active | `Permanent Hold` | – |
 | When it ends | Return to a preset: `Follow Schedule` | Turn off |
 
-The modes and presets offered are the ones the device reports. The temperature step (0.1, 0.5 or 1 °C; 0.5 or 1 °F) is how much one press on the card, and the comfort temperature entity, changes the temperature: set what the device accepts. It is 0.5 °C (1 °F) unless you change it. A new device can start as a copy of one already added. A device can be changed later with **Reconfigure**.
+The modes and presets offered are the ones the device reports. The temperature step (0.1, 0.5 or 1 °C; 0.5 or 1 °F) is how much one press on the card, and the comfort temperature entity, changes the temperature: set what the device accepts. It is 0.5 °C (1 °F) unless you change it, and the comfort temperature must be a multiple of it. A new device can start as a copy of one already added. A device can be changed later with **Reconfigure**.
 
 ## Dashboard card
 

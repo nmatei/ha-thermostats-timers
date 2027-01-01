@@ -67,6 +67,12 @@ def _step_text(step: float) -> str:
     return f"{step:g}"
 
 
+def _on_step(value: float, step: float) -> bool:
+    """Whether `value` is a multiple of `step`, allowing for float noise."""
+    ratio = value / step
+    return abs(ratio - round(ratio)) < 1e-6
+
+
 def _device_schema(temperatures: TemperatureRange) -> vol.Schema:
     return vol.Schema(
         {
@@ -222,7 +228,8 @@ class DeviceSubentryFlow(ConfigSubentryFlow):
     async def _device_step(
         self, step_id: str, user_input: dict[str, Any] | None
     ) -> SubentryFlowResult:
-        schema = _device_schema(temperature_range(self.hass))
+        temperatures = temperature_range(self.hass)
+        schema = _device_schema(temperatures)
         errors: dict[str, str] = {}
         if user_input is not None:
             # A cleared optional field is missing from the input: drop it too.
@@ -231,8 +238,17 @@ class DeviceSubentryFlow(ConfigSubentryFlow):
             self._device.update(user_input)
             if self._climate_taken(user_input[CONF_CLIMATE_ENTITY]):
                 errors[CONF_CLIMATE_ENTITY] = "already_configured"
+            elif not _on_step(
+                user_input[CONF_TEMPERATURE], float(user_input[CONF_TEMPERATURE_STEP])
+            ):
+                errors[CONF_TEMPERATURE] = "temperature_not_on_step"
             else:
                 return await self.async_step_modes()
+        elif self._device.get(CONF_TEMPERATURE_STEP) not in [
+            _step_text(step) for step in temperatures.steps
+        ]:
+            # Saved under another unit: the form offers the default instead.
+            self._device.pop(CONF_TEMPERATURE_STEP, None)
         return self.async_show_form(
             step_id=step_id,
             data_schema=self.add_suggested_values_to_schema(schema, self._device),

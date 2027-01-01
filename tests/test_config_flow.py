@@ -334,6 +334,22 @@ async def test_the_temperature_step_is_chosen_per_device(
     )
 
 
+async def test_a_comfort_temperature_off_the_step_is_refused(
+    hass: HomeAssistant, climates: Climates
+):
+    entry = await setup_entry(hass, [])
+    result = await add_device(
+        hass, entry, {**DEVICE_FORM, "temperature": 20.7, "temperature_step": "0.5"}
+    )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "device"
+    assert result["errors"] == {"temperature": "temperature_not_on_step"}
+
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {**DEVICE_FORM, "temperature": 20.7, "temperature_step": "0.1"}
+    )
+    assert result["step_id"] == "modes"
+
+
 async def test_a_step_the_unit_does_not_offer_is_refused(
     hass: HomeAssistant, climates: Climates
 ):

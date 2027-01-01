@@ -188,6 +188,30 @@ async def test_set_temperature_takes_fahrenheit(
         await act(hass, "set_temperature", temperature=21)
 
 
+async def test_a_half_degree_change_of_the_comfort_temperature_reaches_the_device(
+    hass: HomeAssistant, climates: Climates, fahrenheit: None
+) -> None:
+    await setup_entry(hass, [{**SALUS_70, "temperature_step": "0.5"}])
+    await act(hass, "start_timer", minutes=60)
+    climates.clear()
+
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": NUMBER, "value": 70.5}, blocking=True
+    )
+    await hass.async_block_till_done()
+
+    assert climates.for_entity(SALUS)[-1] == ("set_temperature", {"temperature": 70.5})
+
+
+async def test_a_step_saved_under_celsius_is_not_used_on_fahrenheit(
+    hass: HomeAssistant, climates: Climates, fahrenheit: None
+) -> None:
+    await setup_entry(hass, [{**SALUS_70, "temperature_step": "0.1"}])
+
+    assert hass.states.get(NUMBER).attributes["step"] == 1
+    assert hass.states.get(SALUS_TIMER).attributes["temperature_step"] == 1
+
+
 async def test_set_temperature_refuses_fahrenheit_values_on_celsius(
     hass: HomeAssistant, climates: Climates
 ) -> None:
@@ -198,7 +222,9 @@ async def test_set_temperature_refuses_fahrenheit_values_on_celsius(
         await act(hass, "set_temperature", temperature=72)
 
 
-@pytest.mark.parametrize(("reported", "corrected"), [(69.8, False), (72, True)])
+@pytest.mark.parametrize(
+    ("reported", "corrected"), [(69.8, False), (72, True), (70.5, True)]
+)
 async def test_only_a_real_change_is_corrected_not_a_rounding(
     hass: HomeAssistant,
     climates: Climates,

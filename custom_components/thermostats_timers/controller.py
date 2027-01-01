@@ -107,7 +107,9 @@ class Device:
         self.hvac_mode: str | None = config.get(CONF_HVAC_MODE) or None
         self.preset_mode: str | None = config.get(CONF_PRESET_MODE) or None
         # What the entity accepts; the card and the number entity step by it.
-        self.step = float(config.get(CONF_TEMPERATURE_STEP) or temperatures.step)
+        # A step the unit does not offer (saved before the unit changed) is ignored.
+        step = float(config.get(CONF_TEMPERATURE_STEP) or temperatures.step)
+        self.step = step if step in temperatures.steps else temperatures.step
         self.end_action: str = config.get(CONF_END_ACTION) or END_TURN_OFF
         self.end_preset: str | None = config.get(CONF_END_PRESET) or None
         self.reconcile_minutes = max(
