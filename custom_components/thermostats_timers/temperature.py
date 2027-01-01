@@ -32,10 +32,11 @@ CELSIUS = TemperatureRange(
     UnitOfTemperature.CELSIUS, 5.0, 35.0, 0.5, (0.1, 0.5, 1.0), 21.0, 0.01
 )
 # A device that works in Celsius reports 70 °F as 69.8: without the wider
-# tolerance it would be sent its temperature again at every check. Kept under
-# the finest step (0.5), or a step of half a degree would never be sent.
+# tolerance it would be sent its temperature again at every check. Fahrenheit
+# goes in whole degrees: most devices report no finer, so a half degree would
+# be sent again at every check.
 FAHRENHEIT = TemperatureRange(
-    UnitOfTemperature.FAHRENHEIT, 41.0, 95.0, 1.0, (0.5, 1.0), 70.0, 0.49
+    UnitOfTemperature.FAHRENHEIT, 41.0, 95.0, 1.0, (1.0,), 70.0, 0.5
 )
 
 
