@@ -48,7 +48,7 @@ class ComfortTemperature(DeviceEntity, NumberEntity):
         self._attr_native_unit_of_measurement = temperatures.unit
         self._attr_native_min_value = temperatures.minimum
         self._attr_native_max_value = temperatures.maximum
-        self._attr_native_step = temperatures.step
+        self._attr_native_step = device.step
 
     @property
     def native_value(self) -> float:

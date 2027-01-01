@@ -19,16 +19,23 @@ class TemperatureRange:
     unit: UnitOfTemperature
     minimum: float
     maximum: float
+    # The step a device starts with; it can be changed per device.
     step: float
+    # The steps a device can be given.
+    steps: tuple[float, ...]
     default: float
     # How far from its target a device may report before it is corrected.
     tolerance: float
 
 
-CELSIUS = TemperatureRange(UnitOfTemperature.CELSIUS, 5.0, 35.0, 0.5, 21.0, 0.01)
+CELSIUS = TemperatureRange(
+    UnitOfTemperature.CELSIUS, 5.0, 35.0, 0.5, (0.1, 0.5, 1.0), 21.0, 0.01
+)
 # A device that works in Celsius reports 70 °F as 69.8: without the wider
 # tolerance it would be sent its temperature again at every check.
-FAHRENHEIT = TemperatureRange(UnitOfTemperature.FAHRENHEIT, 41.0, 95.0, 1.0, 70.0, 0.5)
+FAHRENHEIT = TemperatureRange(
+    UnitOfTemperature.FAHRENHEIT, 41.0, 95.0, 1.0, (0.5, 1.0), 70.0, 0.5
+)
 
 
 def temperature_range(hass: HomeAssistant) -> TemperatureRange:

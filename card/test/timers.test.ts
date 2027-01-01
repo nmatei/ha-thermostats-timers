@@ -113,6 +113,23 @@ test('on Fahrenheit a chosen temperature moves in whole degrees, in a Fahrenheit
   assert.equal(stepTemperature(NaN, 0, fahrenheit), 70);
 });
 
+test('a device with a step of a tenth moves in tenths, without float noise', () => {
+  const tenths = temperatureRange('°C', 0.1);
+  assert.equal(stepTemperature(20.6, 0, tenths), 20.6);
+  assert.equal(stepTemperature(20.6, 1, tenths), 20.7);
+  assert.equal(stepTemperature(20.7, 1, tenths), 20.8);
+  assert.equal(stepTemperature(20.1, -1, tenths), 20);
+  assert.equal(stepTemperature(35, 1, tenths), 35);
+  assert.equal(stepTemperature(5, -1, tenths), 5);
+});
+
+test('a missing or invalid device step falls back to the unit default', () => {
+  for (const step of [undefined, null, 0, -1, 'x', NaN]) {
+    assert.deepEqual(temperatureRange('°C', step), temperatureRange('°C'));
+  }
+  assert.equal(temperatureRange('°F', 0.5).step, 0.5);
+});
+
 test('without a unit the card counts in Celsius', () => {
   assert.deepEqual(temperatureRange(undefined), temperatureRange('°C'));
 });

@@ -2,18 +2,29 @@
 
 from __future__ import annotations
 
+import pytest
+
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.data_entry_flow import FlowResultType, InvalidData
 
 from custom_components.thermostats_timers.const import DOMAIN, SUBENTRY_DEVICE
 
-from .conftest import AC, CALENDAR, SALUS, SALUS_DEVICE, Climates, setup_entry
+from .conftest import (
+    AC,
+    AC_DEVICE,
+    CALENDAR,
+    SALUS,
+    SALUS_DEVICE,
+    Climates,
+    setup_entry,
+)
 
 DEVICE_FORM = {
     "climate_entity": SALUS,
     "icon": "mdi:bee",
     "temperature": 21,
+    "temperature_step": "0.5",
     "keywords": "albinute",
     "lead_time": {"hours": 2, "minutes": 0, "seconds": 0},
     "months": ["10", "11", "12", "1", "2", "3", "4"],
@@ -142,6 +153,7 @@ async def test_device_without_presets_can_only_be_turned_off(
     assert result["data"] == {
         "climate_entity": AC,
         "temperature": 22,
+        "temperature_step": "0.5",
         "hvac_mode": "cool",
         "end_action": "turn_off",
     }
@@ -204,6 +216,7 @@ async def test_reconfiguring_a_device_keeps_what_was_not_changed(
     assert subentry.data == {
         "climate_entity": SALUS,
         "temperature": 20,
+        "temperature_step": "0.5",
         "lead_time": {"hours": 1, "minutes": 30, "seconds": 0},
         "preset_mode": "Permanent Hold",
         "end_action": "preset",
@@ -223,6 +236,7 @@ async def test_a_new_device_can_start_from_the_settings_of_another(
     copied = {
         "icon": "mdi:bee",
         "temperature": 21.0,
+        "temperature_step": "0.5",
         "keywords": "albinute",
         "lead_time": {"hours": 2, "minutes": 0, "seconds": 0},
         "months": ["10", "11"],
@@ -288,3 +302,57 @@ async def test_reconfiguring_only_the_comfort_temperature_reaches_the_running_de
     assert hass.data[DOMAIN][entry.entry_id] is controller
     assert hass.states.get("number.albinute_comfort_temperature").state == "19.0"
     assert hass.states.get("text.albinute_calendar_keywords").state == "albinute, cor"
+
+
+async def test_the_temperature_step_is_chosen_per_device(
+    hass: HomeAssistant, climates: Climates
+):
+    entry = await setup_entry(hass, [AC_DEVICE])
+    result = await add_device(
+        hass, entry, {**DEVICE_FORM, "temperature": 20.6, "temperature_step": "0.1"}
+    )
+    fields = {str(key): value for key, value in result["data_schema"].schema.items()}
+    assert "end_action" in fields
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"end_action": "turn_off"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+
+    salus = hass.states.get("number.albinute_comfort_temperature")
+    assert salus.attributes["step"] == 0.1
+    assert (
+        hass.states.get("sensor.albinute_timer").attributes["temperature_step"] == 0.1
+    )
+    # The other device keeps its own step.
+    assert (
+        hass.states.get("number.ac_kitchen_comfort_temperature").attributes["step"]
+        == 0.5
+    )
+    assert (
+        hass.states.get("sensor.ac_kitchen_timer").attributes["temperature_step"] == 0.5
+    )
+
+
+async def test_a_step_the_unit_does_not_offer_is_refused(
+    hass: HomeAssistant, climates: Climates
+):
+    entry = await setup_entry(hass, [])
+    result = await start_adding(hass, entry)
+    with pytest.raises(InvalidData):
+        await hass.config_entries.subentries.async_configure(
+            result["flow_id"], {**DEVICE_FORM, "temperature_step": "0.25"}
+        )
+
+
+async def test_a_device_added_before_the_step_existed_steps_by_half_a_degree(
+    hass: HomeAssistant, climates: Climates
+):
+    old = {k: v for k, v in SALUS_DEVICE.items() if k != "temperature_step"}
+    await setup_entry(hass, [old])
+    assert (
+        hass.states.get("number.albinute_comfort_temperature").attributes["step"] == 0.5
+    )
+    assert (
+        hass.states.get("sensor.albinute_timer").attributes["temperature_step"] == 0.5
+    )
