@@ -46,11 +46,11 @@
         "device": {
           "title": "Adaugă dispozitiv",
           "data": {
-            "temperature_step": "Pasul temperaturii",
             "climate_entity": "Termostat sau aer condiționat",
             "name": "Nume",
             "icon": "Icon",
             "temperature": "Temperatura de confort",
+            "temperature_step": "Pasul temperaturii",
             "keywords": "Cuvinte cheie din calendar",
             "lead_time": "Pornește cu atât înainte de eveniment",
             "months": "Luni cu pornire din calendar",
@@ -59,22 +59,22 @@
           "data_description": {
             "name": "Apare pe card. Gol: numele entității.",
             "icon": "Apare pe card. Gol: icon-ul entității.",
-            "temperature": "Se setează cât timp e activ un timer sau un eveniment din calendar.",
+            "temperature": "Se setează cât timp e activ un timer sau un eveniment din calendar. Trebuie să fie multiplu al pasului temperaturii.",
+            "temperature_step": "Cu cât schimbă temperatura cardul și entitatea temperaturii de confort la o apăsare. Alege ce acceptă dispozitivul: 0.1 la unele termostate, 0.5 la majoritate.",
             "keywords": "Separate prin virgulă, de exemplu: sala mare, bucatarie. Un eveniment contează dacă titlul, locația sau descrierea lui conține unul dintre ele; majusculele și diacriticele nu contează. Gol: dispozitivul ignoră calendarul.",
             "lead_time": "Cu cât timp înainte pornește dispozitivul. Încălzirea în pardoseală are nevoie de ore, aerul condiționat de minute.",
             "months": "În afara acestor luni evenimentele din calendar nu pornesc dispozitivul. Timerele merg tot anul. Nicio lună aleasă înseamnă tot anul.",
-            "reconcile_minutes": "Cât e activ, dispozitivul este verificat la acest interval și readus la setările de confort dacă au fost schimbate. Gol: 15 minute.",
-            "temperature_step": "Cu cât schimbă temperatura cardul și entitatea temperaturii de confort la o apăsare. Alege ce acceptă dispozitivul: 0.1 la unele termostate, 0.5 la majoritate."
+            "reconcile_minutes": "Cât e activ, dispozitivul este verificat la acest interval și readus la setările de confort dacă au fost schimbate. Gol: 15 minute."
           }
         },
         "reconfigure": {
           "title": "Modifică dispozitivul",
           "data": {
-            "temperature_step": "Pasul temperaturii",
             "climate_entity": "Termostat sau aer condiționat",
             "name": "Nume",
             "icon": "Icon",
             "temperature": "Temperatura de confort",
+            "temperature_step": "Pasul temperaturii",
             "keywords": "Cuvinte cheie din calendar",
             "lead_time": "Pornește cu atât înainte de eveniment",
             "months": "Luni cu pornire din calendar",
@@ -83,12 +83,12 @@
           "data_description": {
             "name": "Apare pe card. Gol: numele entității.",
             "icon": "Apare pe card. Gol: icon-ul entității.",
-            "temperature": "Se setează cât timp e activ un timer sau un eveniment din calendar.",
+            "temperature": "Se setează cât timp e activ un timer sau un eveniment din calendar. Trebuie să fie multiplu al pasului temperaturii.",
+            "temperature_step": "Cu cât schimbă temperatura cardul și entitatea temperaturii de confort la o apăsare. Alege ce acceptă dispozitivul: 0.1 la unele termostate, 0.5 la majoritate.",
             "keywords": "Separate prin virgulă, de exemplu: sala mare, bucatarie. Un eveniment contează dacă titlul, locația sau descrierea lui conține unul dintre ele; majusculele și diacriticele nu contează. Gol: dispozitivul ignoră calendarul.",
             "lead_time": "Cu cât timp înainte pornește dispozitivul. Încălzirea în pardoseală are nevoie de ore, aerul condiționat de minute.",
             "months": "În afara acestor luni evenimentele din calendar nu pornesc dispozitivul. Timerele merg tot anul. Nicio lună aleasă înseamnă tot anul.",
-            "reconcile_minutes": "Cât e activ, dispozitivul este verificat la acest interval și readus la setările de confort dacă au fost schimbate. Gol: 15 minute.",
-            "temperature_step": "Cu cât schimbă temperatura cardul și entitatea temperaturii de confort la o apăsare. Alege ce acceptă dispozitivul: 0.1 la unele termostate, 0.5 la majoritate."
+            "reconcile_minutes": "Cât e activ, dispozitivul este verificat la acest interval și readus la setările de confort dacă au fost schimbate. Gol: 15 minute."
           }
         },
         "modes": {
@@ -110,6 +110,7 @@
       },
       "error": {
         "already_configured": "Acest dispozitiv a fost deja adăugat.",
+        "temperature_not_on_step": "Temperatura de confort trebuie să fie multiplu al pasului temperaturii.",
         "end_preset_required": "Alege presetul la care revine."
       },
       "abort": {

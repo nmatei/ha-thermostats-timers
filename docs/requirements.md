@@ -125,3 +125,5 @@ Soluția trebuie să gestioneze evenimentele din calendar și timerele la fel ca
 - Cu același pas se schimbă temperatura din card (butoanele − și +) și entitatea temperaturii de confort.
 - Când termostatul raportează o temperatură pe un pas mai fin decât cel ales (de exemplu 20.6 cu pas 0.5), selectorul o rotunjește la pasul ales.
 - Dispozitivele adăugate înainte rămân la 0.5 °C (1 °F).
+- Temperatura de confort din formular trebuie să fie multiplu al pasului ales; altfel formularul dă eroare, ca termostatul să nu rotunjească altfel și să fie retrimisă la fiecare verificare.
+- Dacă unitatea din Home Assistant se schimbă și pasul salvat nu mai există în ea (de exemplu 0.1 în °F), se folosește pasul implicit al unității.
