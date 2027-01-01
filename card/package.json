@@ -1,6 +1,6 @@
 {
   "name": "thermostats-timers-card",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Dashboard card for the Thermostats Timers Home Assistant integration",
