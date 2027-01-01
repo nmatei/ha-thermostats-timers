@@ -345,7 +345,8 @@ async def test_a_comfort_temperature_off_the_step_is_refused(
     assert result["errors"] == {"temperature": "temperature_not_on_step"}
 
     result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"], {**DEVICE_FORM, "temperature": 20.7, "temperature_step": "0.1"}
+        result["flow_id"],
+        {**DEVICE_FORM, "temperature": 20.7, "temperature_step": "0.1"},
     )
     assert result["step_id"] == "modes"
 
