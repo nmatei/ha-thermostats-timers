@@ -580,9 +580,6 @@ class ThermostatsTimersCard extends LitElement {
       text-decoration: underline dotted;
       text-underline-offset: 3px;
       cursor: pointer;
-      transition:
-        color 0.15s,
-        background-color 0.15s;
     }
     .target:hover {
       color: var(--primary-color, #03a9f4);
@@ -859,6 +856,52 @@ class ThermostatsTimersCard extends LitElement {
     .round:disabled {
       opacity: 0.45;
       cursor: default;
+    }
+    /* Pressed: smaller and more coloured than under the mouse. It starts at
+       once and fades on release, so that a short tap shows too. */
+    button {
+      transition:
+        transform 0.25s,
+        color 0.25s,
+        background-color 0.25s;
+    }
+    button:active:not(:disabled) {
+      transform: scale(0.9);
+      transition-duration: 0s;
+    }
+    .name:active {
+      color: var(--primary-color, #03a9f4);
+    }
+    .target:active,
+    .round:active:not(:disabled),
+    .btn:active:not(:disabled) {
+      background-color: color-mix(in srgb, var(--primary-color, #03a9f4) 40%, transparent);
+      color: var(--primary-text-color);
+    }
+    .stop:active:not(:disabled) {
+      background-color: color-mix(in srgb, var(--error-color, #db4437) 40%, transparent);
+    }
+    .hour:active:not(:disabled),
+    .pick:active:not(:disabled),
+    .pick.on:active:not(:disabled) {
+      --fill: color-mix(
+        in srgb,
+        var(--primary-color, #03a9f4) 50%,
+        var(--secondary-background-color, #2a2a2a)
+      );
+      color: var(--primary-text-color);
+    }
+    .hour.on:active:not(:disabled) {
+      --fill: color-mix(in srgb, var(--primary-color, #03a9f4) 65%, #000);
+      color: var(--text-primary-color, #fff);
+    }
+    .btn.primary:active:not(:disabled) {
+      background-color: color-mix(in srgb, var(--primary-color, #03a9f4) 65%, #000);
+      color: var(--text-primary-color, #fff);
+    }
+    .btn.danger:active:not(:disabled) {
+      background-color: color-mix(in srgb, var(--error-color, #db4437) 65%, #000);
+      color: var(--text-primary-color, #fff);
     }
     .name:focus-visible,
     .target:focus-visible,

@@ -39,7 +39,7 @@ CI also runs `hassfest` and the HACS validation (`.github/workflows/validate.yml
   - `frontend/` — the built card. `brand/` — icon, rendered from `docs/icon.svg`.
 - `card/` — card source (`src/`), logic tests (`test/*.test.ts`), manual test page (`test/test-page.html`).
 - `tests/` — integration tests.
-- `docs/requirements.md` — what the owner has asked for, in Romanian: the original brief plus every later request. Kept up to date (see Repository etiquette). `docs/examples/` — the README's pictures and GIFs, made by `card/test/record-demo.mjs`. `docs/releasing.md` — how a version is published.
+- `docs/requirements.md` — what the owner has asked for, in Romanian: the original brief plus every later request. Kept up to date (see Repository etiquette). `docs/examples/` — the README's pictures and GIFs, made by `card/test/record-demo.mjs`. `docs/releasing.md` — how a version is published. `docs/docker/README.md` — trying the integration in a Home Assistant in Docker.
 
 Do not touch:
 - `custom_components/.../frontend/thermostats-timers-card.js` by hand — it is build output.
@@ -83,6 +83,7 @@ Upstream: the card (through the timer sensor's attributes and its actions `start
 - One branch, `master`, pushed to `origin` (`github.com/nmatei/ha-thermostats-timers`).
 - **Ask the owner before every commit and push.** Make and verify the change in the working tree, say what changed, then ask.
 - When the owner asks for a feature, finish by adding what they asked for to `docs/requirements.md`, as requirements, in Romanian. Record the request, not the implementation.
+- **Working on a pull request: run `scripts/format` before every commit, without being asked**, also for a small fix after a review, and commit what it changes. CI runs `scripts/format --check`, and one line formatted differently fails the whole pull request. Then run the other checks (see Commands) before the push.
 - Commit subject in the imperative, a body saying why when it is not obvious.
 - Pushing a tag `vX.Y.Z` that matches `version` in `manifest.json` publishes a GitHub release (`release.yml`) with `thermostats_timers.zip`, which the Marketplace installs. Steps: `docs/releasing.md`.
 - After a change to the card's look, rerun `card/test/record-demo.mjs` (its header says how), so the README stays current.

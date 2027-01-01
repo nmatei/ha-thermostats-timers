@@ -4,6 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Thermostats Timers card – test page</title>
+    <!-- Home Assistant brings this font itself. Offline the system's is used. -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap"
+    />
     <style>
       /* The colours of Home Assistant's default theme, so that pictures match it. */
       :root {
@@ -30,7 +35,9 @@
       body {
         margin: 0;
         padding: 16px;
-        font-family: system-ui, sans-serif;
+        /* Home Assistant's text: with a smaller line height the card cuts off
+           the dotted line under the set point. */
+        font: 14px/1.6 Roboto, system-ui, sans-serif;
         background: var(--page);
         color: var(--primary-text-color);
       }

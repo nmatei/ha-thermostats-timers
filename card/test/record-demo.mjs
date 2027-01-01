@@ -140,8 +140,9 @@ class Recorder {
         on,
       );
     await down(true);
-    await this.frame(0.12);
     await this.page.mouse.down();
+    // Long enough to see how the card shows a pressed button.
+    await this.frame(0.25);
     await this.page.mouse.up();
     // An action takes 200 ms on the test page.
     await this.settle(250);

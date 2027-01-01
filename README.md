@@ -154,7 +154,7 @@ cd card
 npm run typecheck && npm test && npm run build
 ```
 
-`npm run build` writes the card into `custom_components/thermostats_timers/frontend/`; that file is committed. To look at the card without Home Assistant, serve the repository root (`python3 -m http.server`) and open `card/test/test-page.html`. The pictures above are made from that page by [`card/test/record-demo.mjs`](card/test/record-demo.mjs).
+`npm run build` writes the card into `custom_components/thermostats_timers/frontend/`; that file is committed. To look at the card without Home Assistant, serve the repository root (`python3 -m http.server`) and open `card/test/test-page.html`. The pictures above are made from that page by [`card/test/record-demo.mjs`](card/test/record-demo.mjs). To try the integration in a Home Assistant of its own, see [docs/docker](docs/docker/README.md).
 
 How a version is published: [docs/releasing.md](docs/releasing.md).
 

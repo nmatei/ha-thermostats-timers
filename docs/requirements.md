@@ -127,3 +127,11 @@ Soluția trebuie să gestioneze evenimentele din calendar și timerele la fel ca
 - Dispozitivele adăugate înainte rămân la 0.5 °C (1 °F).
 - Temperatura de confort din formular trebuie să fie multiplu al pasului ales; altfel formularul dă eroare, ca termostatul să nu rotunjească altfel și să fie retrimisă la fiecare verificare.
 - Dacă unitatea din Home Assistant se schimbă și pasul salvat nu mai există în ea (de exemplu 0.1 în °F), se folosește pasul implicit al unității.
+
+### Efect la apăsarea butoanelor (2027-01-01)
+
+- Toate butoanele cardului arată o schimbare când sunt apăsate, diferită de cea de la hover, ca să se vadă că s-a dat click pe ele.
+
+### Testare în Docker (2027-01-01)
+
+- `docs/docker/README.md` explică cum se rulează și se testează integrarea local, în Docker, fără publicarea unei versiuni. Fără nume personale; căile sunt relative sau cu `~`.
