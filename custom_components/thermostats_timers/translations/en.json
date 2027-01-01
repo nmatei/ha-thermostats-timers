@@ -46,6 +46,7 @@
         "device": {
           "title": "Add device",
           "data": {
+            "temperature_step": "Temperature step",
             "climate_entity": "Thermostat or air conditioner",
             "name": "Name",
             "icon": "Icon",
@@ -62,12 +63,14 @@
             "keywords": "Separated by commas, for example: sala mare, bucatarie. An event counts when its title, location or description contains one of them; capitals and diacritics do not matter. Empty: the device ignores the calendar.",
             "lead_time": "How early the device turns on. Underfloor heating needs hours, an air conditioner minutes.",
             "months": "Outside these months calendar events do not start the device. Timers work all year. None selected means all year.",
-            "reconcile_minutes": "While active, the device is checked this often and put back on its comfort settings if they were changed. Empty: 15 minutes."
+            "reconcile_minutes": "While active, the device is checked this often and put back on its comfort settings if they were changed. Empty: 15 minutes.",
+            "temperature_step": "How much the card and the comfort temperature entity change the temperature per press. Use what the device accepts: 0.1 for some thermostats, 0.5 for most."
           }
         },
         "reconfigure": {
           "title": "Change device",
           "data": {
+            "temperature_step": "Temperature step",
             "climate_entity": "Thermostat or air conditioner",
             "name": "Name",
             "icon": "Icon",
@@ -84,7 +87,8 @@
             "keywords": "Separated by commas, for example: sala mare, bucatarie. An event counts when its title, location or description contains one of them; capitals and diacritics do not matter. Empty: the device ignores the calendar.",
             "lead_time": "How early the device turns on. Underfloor heating needs hours, an air conditioner minutes.",
             "months": "Outside these months calendar events do not start the device. Timers work all year. None selected means all year.",
-            "reconcile_minutes": "While active, the device is checked this often and put back on its comfort settings if they were changed. Empty: 15 minutes."
+            "reconcile_minutes": "While active, the device is checked this often and put back on its comfort settings if they were changed. Empty: 15 minutes.",
+            "temperature_step": "How much the card and the comfort temperature entity change the temperature per press. Use what the device accepts: 0.1 for some thermostats, 0.5 for most."
           }
         },
         "modes": {

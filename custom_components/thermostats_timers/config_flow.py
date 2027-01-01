@@ -39,6 +39,7 @@ from .const import (
     CONF_PRESET_MODE,
     CONF_RECONCILE_MINUTES,
     CONF_TEMPERATURE,
+    CONF_TEMPERATURE_STEP,
     DEFAULT_RECONCILE_MINUTES,
     DOMAIN,
     END_ACTIONS,
@@ -61,6 +62,11 @@ _ENTRY_SCHEMA = vol.Schema(
 )
 
 
+def _step_text(step: float) -> str:
+    """0.5 → "0.5", 1.0 → "1": the values of the step dropdown."""
+    return f"{step:g}"
+
+
 def _device_schema(temperatures: TemperatureRange) -> vol.Schema:
     return vol.Schema(
         {
@@ -73,11 +79,16 @@ def _device_schema(temperatures: TemperatureRange) -> vol.Schema:
                 selector.NumberSelectorConfig(
                     min=temperatures.minimum,
                     max=temperatures.maximum,
-                    step=temperatures.step,
+                    # The finest step: the form does not know the device's yet.
+                    step=min(temperatures.steps),
                     unit_of_measurement=temperatures.unit,
                     mode=selector.NumberSelectorMode.BOX,
                 )
             ),
+            # The default also covers a device added before the step existed.
+            vol.Required(
+                CONF_TEMPERATURE_STEP, default=_step_text(temperatures.step)
+            ): _dropdown([_step_text(step) for step in temperatures.steps]),
             vol.Optional(CONF_KEYWORDS): selector.TextSelector(),
             vol.Optional(CONF_LEAD_TIME): selector.DurationSelector(
                 selector.DurationSelectorConfig(enable_day=False)

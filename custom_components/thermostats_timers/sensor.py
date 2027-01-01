@@ -87,6 +87,7 @@ class TimerSensor(DeviceEntity, SensorEntity):
             "climate_entity": device.climate_entity,
             "device_icon": device.icon,
             "temperature": device.temperature,
+            "temperature_step": device.step,
             "temperature_override": device.temperature_override,
             "timer_ends_at": device.timer_ends_at.isoformat()
             if device.timer_ends_at

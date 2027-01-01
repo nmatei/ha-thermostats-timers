@@ -118,3 +118,10 @@ Soluția trebuie să gestioneze evenimentele din calendar și timerele la fel ca
 - Icon-ul dispozitivului e galben doar cât căldura rulează chiar acum; altfel e albastru simplu, inclusiv când temperatura dorită e deja atinsă în timpul unui timer sau eveniment.
 - Imaginile generate pentru README arată ca un card real din Home Assistant, în tema închisă și în cea deschisă.
 - `docs/releasing.md` explică cum se rulează scriptul care generează imaginile.
+
+### Pasul temperaturii per dispozitiv (2027-01-01)
+
+- Unele termostate acceptă pași de 0.1 °C, altele de 0.5 °C. Pasul se alege pentru fiecare dispozitiv în parte, în formularul dispozitivului: 0.1, 0.5 sau 1 °C (0.5 sau 1 °F). Valoarea implicită e 0.5 °C (1 °F).
+- Cu același pas se schimbă temperatura din card (butoanele − și +) și entitatea temperaturii de confort.
+- Când termostatul raportează o temperatură pe un pas mai fin decât cel ales (de exemplu 20.6 cu pas 0.5), selectorul o rotunjește la pasul ales.
+- Dispozitivele adăugate înainte rămân la 0.5 °C (1 °F).

@@ -20,6 +20,7 @@ AC = "climate.ac_kitchen"
 SALUS_DEVICE = {
     "climate_entity": SALUS,
     "temperature": 21.0,
+    "temperature_step": "0.5",
     "preset_mode": "Permanent Hold",
     "end_action": "preset",
     "end_preset": "Follow Schedule",
@@ -29,6 +30,7 @@ SALUS_DEVICE = {
 AC_DEVICE = {
     "climate_entity": AC,
     "temperature": 21.0,
+    "temperature_step": "0.5",
     "hvac_mode": "cool",
     "end_action": "turn_off",
     "keywords": "sala mare, bucatarie",

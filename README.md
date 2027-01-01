@@ -71,6 +71,7 @@ Temperatures are in the unit Home Assistant uses, °C or °F. If you change that
 | Thermostat or air conditioner | `climate.living_room` | `climate.kitchen_ac` |
 | Icon | `mdi:sofa` | – |
 | Comfort temperature | 21 | 21 |
+| Temperature step | 0.1 | 0.5 |
 | Calendar keywords | `living room` | `kitchen, dinner` |
 | Start this long before the event | 2 h | 30 min |
 | Months with calendar start | October – April | all |
@@ -79,7 +80,7 @@ Temperatures are in the unit Home Assistant uses, °C or °F. If you change that
 | Preset while active | `Permanent Hold` | – |
 | When it ends | Return to a preset: `Follow Schedule` | Turn off |
 
-The modes and presets offered are the ones the device reports. A new device can start as a copy of one already added. A device can be changed later with **Reconfigure**.
+The modes and presets offered are the ones the device reports. The temperature step (0.1, 0.5 or 1 °C; 0.5 or 1 °F) is how much one press on the card, and the comfort temperature entity, changes the temperature: set what the device accepts. It is 0.5 °C (1 °F) unless you change it. A new device can start as a copy of one already added. A device can be changed later with **Reconfigure**.
 
 ## Dashboard card
 
@@ -114,7 +115,7 @@ Per device:
 
 | Entity | What it is |
 |---|---|
-| `sensor.<device>_timer` | `idle`, `timer`, `calendar` or `timer_and_calendar`. Attributes: `timer_ends_at`, `timer_minutes`, `calendar_starts_at`, `calendar_ends_at`, `event_summary`, `climate_entity`, `device_icon`, `temperature`, `temperature_override`, `last_error`. |
+| `sensor.<device>_timer` | `idle`, `timer`, `calendar` or `timer_and_calendar`. Attributes: `timer_ends_at`, `timer_minutes`, `calendar_starts_at`, `calendar_ends_at`, `event_summary`, `climate_entity`, `device_icon`, `temperature`, `temperature_step`, `temperature_override`, `last_error`. |
 | `number.<device>_comfort_temperature` | The comfort temperature. A change applies at once to an active device. |
 | `number.<device>_start_before_the_event` | The lead time, in minutes. |
 | `text.<device>_calendar_keywords` | The keywords, separated by commas. |

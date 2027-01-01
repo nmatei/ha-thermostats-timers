@@ -36,7 +36,7 @@ set_temperature:
           # Home Assistant uses, which this file cannot know.
           min: 5
           max: 95
-          step: 0.5
+          step: 0.1
           mode: box
     save:
       default: false

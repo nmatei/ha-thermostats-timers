@@ -25,7 +25,7 @@ from .conftest import AC_DEVICE, SALUS, SALUS_DEVICE, Climates, setup_entry
 
 SALUS_TIMER = "sensor.albinute_timer"
 NUMBER = "number.albinute_comfort_temperature"
-SALUS_70 = {**SALUS_DEVICE, "temperature": 70.0}
+SALUS_70 = {**SALUS_DEVICE, "temperature": 70.0, "temperature_step": "1"}
 
 
 @pytest.fixture
@@ -140,12 +140,20 @@ async def test_the_form_asks_for_fahrenheit(
     assert (field.config["min"], field.config["max"], field.config["step"]) == (
         41,
         95,
-        1,
+        0.5,
     )
     with pytest.raises(InvalidData):
         await hass.config_entries.subentries.async_configure(
             result["flow_id"], {"climate_entity": SALUS, "temperature": 21}
         )
+    # Tenths of a degree are too fine for Fahrenheit.
+    step_key, step_field = next(
+        (key, field)
+        for key, field in result["data_schema"].schema.items()
+        if key == "temperature_step"
+    )
+    assert step_key.default() == "1"
+    assert step_field.config["options"] == ["0.5", "1"]
 
 
 async def test_the_comfort_temperature_entity_is_in_fahrenheit(

@@ -46,6 +46,7 @@
         "device": {
           "title": "Adaugă dispozitiv",
           "data": {
+            "temperature_step": "Pasul temperaturii",
             "climate_entity": "Termostat sau aer condiționat",
             "name": "Nume",
             "icon": "Icon",
@@ -62,12 +63,14 @@
             "keywords": "Separate prin virgulă, de exemplu: sala mare, bucatarie. Un eveniment contează dacă titlul, locația sau descrierea lui conține unul dintre ele; majusculele și diacriticele nu contează. Gol: dispozitivul ignoră calendarul.",
             "lead_time": "Cu cât timp înainte pornește dispozitivul. Încălzirea în pardoseală are nevoie de ore, aerul condiționat de minute.",
             "months": "În afara acestor luni evenimentele din calendar nu pornesc dispozitivul. Timerele merg tot anul. Nicio lună aleasă înseamnă tot anul.",
-            "reconcile_minutes": "Cât e activ, dispozitivul este verificat la acest interval și readus la setările de confort dacă au fost schimbate. Gol: 15 minute."
+            "reconcile_minutes": "Cât e activ, dispozitivul este verificat la acest interval și readus la setările de confort dacă au fost schimbate. Gol: 15 minute.",
+            "temperature_step": "Cu cât schimbă temperatura cardul și entitatea temperaturii de confort la o apăsare. Alege ce acceptă dispozitivul: 0.1 la unele termostate, 0.5 la majoritate."
           }
         },
         "reconfigure": {
           "title": "Modifică dispozitivul",
           "data": {
+            "temperature_step": "Pasul temperaturii",
             "climate_entity": "Termostat sau aer condiționat",
             "name": "Nume",
             "icon": "Icon",
@@ -84,7 +87,8 @@
             "keywords": "Separate prin virgulă, de exemplu: sala mare, bucatarie. Un eveniment contează dacă titlul, locația sau descrierea lui conține unul dintre ele; majusculele și diacriticele nu contează. Gol: dispozitivul ignoră calendarul.",
             "lead_time": "Cu cât timp înainte pornește dispozitivul. Încălzirea în pardoseală are nevoie de ore, aerul condiționat de minute.",
             "months": "În afara acestor luni evenimentele din calendar nu pornesc dispozitivul. Timerele merg tot anul. Nicio lună aleasă înseamnă tot anul.",
-            "reconcile_minutes": "Cât e activ, dispozitivul este verificat la acest interval și readus la setările de confort dacă au fost schimbate. Gol: 15 minute."
+            "reconcile_minutes": "Cât e activ, dispozitivul este verificat la acest interval și readus la setările de confort dacă au fost schimbate. Gol: 15 minute.",
+            "temperature_step": "Cu cât schimbă temperatura cardul și entitatea temperaturii de confort la o apăsare. Alege ce acceptă dispozitivul: 0.1 la unele termostate, 0.5 la majoritate."
           }
         },
         "modes": {

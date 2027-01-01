@@ -74,17 +74,25 @@ export interface TemperatureRange {
   fallback: number;
 }
 
-/** What can be chosen on the card in the unit Home Assistant uses, as in `temperature.py`. */
-export function temperatureRange(unit: string | undefined): TemperatureRange {
-  return unit === '°F'
-    ? { min: 41, max: 95, step: 1, fallback: 70 }
-    : { min: 5, max: 35, step: 0.5, fallback: 21 };
+/**
+ * What can be chosen on the card in the unit Home Assistant uses, as in `temperature.py`.
+ * `step` is the device's own (the sensor's `temperature_step`); it replaces the unit's.
+ */
+export function temperatureRange(unit: string | undefined, step?: unknown): TemperatureRange {
+  const range =
+    unit === '°F'
+      ? { min: 41, max: 95, step: 1, fallback: 70 }
+      : { min: 5, max: 35, step: 0.5, fallback: 21 };
+  const own = Number(step);
+  return Number.isFinite(own) && own > 0 ? { ...range, step: own } : range;
 }
 
 /** `value` moved by `steps` steps of the range, on its grid, kept inside it. */
 export function stepTemperature(value: number, steps: number, range: TemperatureRange): number {
   const base = Number.isFinite(value) ? value : range.fallback;
-  const next = Math.round(base / range.step + steps) * range.step;
+  // Rounded to the step's decimals: 207 × 0.1 is 20.700000000000003.
+  const decimals = (String(range.step).split('.')[1] ?? '').length;
+  const next = Number((Math.round(base / range.step + steps) * range.step).toFixed(decimals));
   return Math.min(range.max, Math.max(range.min, next));
 }
 
