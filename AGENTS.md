@@ -80,8 +80,10 @@ Upstream: the card (through the timer sensor's attributes and its actions `start
 - The version is the same in `manifest.json`, `const.py` (`VERSION`), `card/package.json` and `card/package-lock.json`.
 
 ## Repository etiquette
-- One branch, `master`, pushed to `origin` (`github.com/nmatei/ha-thermostats-timers`).
-- **Ask the owner before every commit and push.** Make and verify the change in the working tree, say what changed, then ask.
+- **Every change goes through a pull request** into `master` on `origin` (`github.com/nmatei/ha-thermostats-timers`), the owner's too: the checks run before the merge, and the release notes list only merged pull requests. Start from an up-to-date `master`, on a branch named after the change (`button-press-effect`), one change per pull request. The only commit made directly on `master` is `Release X.Y.Z` (`docs/releasing.md`).
+- The pull request's title becomes its line in the release notes: write it for users, e.g. "Show when a button on the card is pressed".
+- Merge only when *PR checks result* is green, and only when the owner says so.
+- **Ask the owner before every commit, push and pull request.** Make and verify the change in the working tree, say what changed, then ask; one yes can cover all three.
 - When the owner asks for a feature, finish by adding what they asked for to `docs/requirements.md`, as requirements, in Romanian. Record the request, not the implementation.
 - **Working on a pull request: run `scripts/format` before every commit, without being asked**, also for a small fix after a review, and commit what it changes. CI runs `scripts/format --check`, and one line formatted differently fails the whole pull request. Then run the other checks (see Commands) before the push.
 - Commit subject in the imperative, a body saying why when it is not obvious.
